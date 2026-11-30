@@ -24,6 +24,13 @@ def main():
     h1 {letter-spacing: -0.04em; color: #12223c;}
     h2, h3 {color: #203653;}
     [data-testid="stMetric"] {background: white; padding: 1rem 1.2rem; border: 1px solid #dce4ef; border-radius: 10px;}
+    /* Streamlit blocks out-of-range edits before Python receives them. */
+    .runtime-range-error {display: none; color: #a61b1b;}
+    body:has(.st-key-runtime_percent input:invalid) .runtime-range-error {display: block;}
+    body:has(.st-key-runtime_percent input:invalid) .st-key-runtime_results,
+    body:has(.st-key-runtime_percent [data-testid="InputInstructions"]:not(:empty)) .st-key-runtime_results {
+        display: none;
+    }
     </style>""", unsafe_allow_html=True)
     st.caption("FINOPS / PROCUREMENT  ·  HYPOTHETICAL RIOT GAMES PLANNING")
     st.title("RI Commitment Explorer")
@@ -45,6 +52,8 @@ def main():
         runtime = st.number_input("Expected billable runtime (%)", min_value=0, max_value=100,
                                   value=80,step=1,key="runtime_percent",
                                   help="Editable assumption: the fraction of modeled hours capacity is needed. This is not CPU utilization. A continuously running machine at low CPU still incurs full On-Demand hours.")
+        st.html('<div class="runtime-range-error" role="alert">'
+                'Enter a whole number from 0 to 100%. Results are hidden until the runtime is valid.</div>')
         st.caption("Editable planning assumption · not measured from Riot's systems")
     try:
         utilization = Decimal(str(runtime)) / Decimal("100")
@@ -57,8 +66,9 @@ def main():
         st.info("Select an instance type to compare purchase options.")
     else:
         results = calculate_scenario(prices, instance, utilization)
-        render_comparison(results, instance, utilization)
-        render_decision_support(results, utilization)
+        with st.container(key="runtime_results"):
+            render_comparison(results, instance, utilization)
+            render_decision_support(results, utilization)
     st.divider()
     with st.expander("Model assumptions and limits", expanded=True):
         st.write("One instance-equivalent; 8,760 hours per modeled year; constant published rates and expected runtime throughout each term. RI commitment charges remain payable regardless of runtime.")
