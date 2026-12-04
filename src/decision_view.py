@@ -7,7 +7,7 @@ from src.views import usd, percent
 
 
 def _mark_upfront_budget_custom():
-    st.session_state['_max_upfront_custom'] = True
+    st.session_state['_custom_upfront_amount'] = st.session_state['max_upfront']
 
 
 def render_decision_support(results, utilization):
@@ -20,13 +20,9 @@ def render_decision_support(results, utilization):
     max_years = a.selectbox('Maximum acceptable commitment (years)', [1, 3], index=1, key='max_years')
     instance = results.instance_type.iloc[0]
     default_budget = float(results.ri_upfront_usd.max())
-    previous_instance = st.session_state.get('_max_upfront_instance')
-    if previous_instance != instance:
-        if not st.session_state.get('_max_upfront_custom', False):
-            st.session_state['max_upfront'] = default_budget
+    if st.session_state.get('_max_upfront_instance') != instance or 'max_upfront' not in st.session_state:
+        st.session_state['max_upfront'] = st.session_state.get('_custom_upfront_amount', default_budget)
         st.session_state['_max_upfront_instance'] = instance
-    elif 'max_upfront' not in st.session_state:
-        st.session_state['max_upfront'] = default_budget
     budget = b.number_input('Maximum upfront payment (USD)', min_value=0.0,
                             step=100.0, key='max_upfront',
                             on_change=_mark_upfront_budget_custom)
