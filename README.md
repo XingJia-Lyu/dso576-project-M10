@@ -9,7 +9,7 @@ For example, the October 15, 2026 snapshot lists c6i.large On-Demand at $0.085 p
 ## Live app and demo video
 
 - [Open the live app](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
-- [Watch the demo video](https://youtu.be/4lAqj91amKg)
+- [Watch the final five-minute demo](demo.mp4)
 
 ## Start from a fresh clone
 

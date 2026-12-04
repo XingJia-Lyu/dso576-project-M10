@@ -1,0 +1,9 @@
+Strategy | AWS calculation | Recorded app
+1y All Upfront | $832.30 | $832.30
+1y Partial Upfront | $841.89 | $841.89
+3y All Upfront | $856.00 | $856.00
+1y No Upfront | $864.87 | $864.87
+3y Partial Upfront | $910.17 | $910.17
+3y No Upfront | $983.40 | $983.40
+On-Demand only | $1,116.90 | $1,116.90
+7 of 7 totals match. Lowest: 1y All Upfront + On-Demand remainder.

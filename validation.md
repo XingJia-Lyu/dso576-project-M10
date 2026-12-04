@@ -1,7 +1,7 @@
 # RI Commitment Explorer - Validation
 
 **Team project:** `XingJia-Lyu/dso576-project-M10`  
-**Integrated:** December 4, 2026<br>
+**Tested team build:** `main` at `fe7dd81`<br>
 **Case personas:** Jordan, Alex, Winnie, Casey, Maya and Priya
 
 RI Commitment Explorer helps a FinOps team examine whether a Standard Reserved Instance (RI) commitment costs less than On-Demand for an engineering-approved Amazon EC2 instance. The intended organizational setting is Riot Games, treated as a hypothetical customer, not an actual partner or validated user. The decision is whether an eligible RI merits further internal review given expected billable runtime, an upfront-payment limit and a maximum acceptable commitment term. Committing too much can create charges for unused resources; committing too little can forgo discounts.
@@ -10,7 +10,7 @@ The app uses a processed AWS public price snapshot for one Linux/shared-tenancy 
 
 **Public team-app link:** [RI Commitment Explorer - official team deployment](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-> **Evidence status:** Six submitted case narratives are integrated below. Twenty-five case screenshots and the prior test-result screenshot are included. Priya's three new captures document the live `c6i.large` input, the one-year/$0 shortlist and the app's model limits. Case observations and access checks are attributed to their contributors; this integration did not authenticate the exact deployed commit. The package review on November 9, 2026 confirmed anonymous access to the public app and opened the 4:11 unlisted demo video without signing in. The recorded baseline suite reported `68 passed, 1 skipped`. Subsequent R5 and O8 contribution runs reported `90 passed, 1 skipped` and `82 passed, 1 skipped`, respectively. R4.1 separately reported `71 passed, 1 skipped` and documented deliberate-error checks. On December 4, the combined local build passed 133 tests with one optional raw-file check skipped (§4.9). O2 payment-detail and O3 terminology changes are documented below, but their post-merge live display has not been captured in this integration. Section 3 reports the independent reconstruction from the matching October original; Section 4 records the test evidence and its scope.
+> **Evidence status:** All six cases include a fresh capture from the final public app alongside their earlier case evidence. On the public app, we verified Maya's lowest project total and the response to an invalid runtime. Section 3.6 shows the payment details and metric definitions for `c6i.12xlarge` at 80% runtime. The full local suite ran on merged commit `fe7dd81` and returned 133 passed and one optional test skipped (Section 4.9). Earlier baseline, R4.1, R5 and O8 results are separate contribution runs, not additional final-build runs. Section 3 documents the independent price reconstruction; Section 4 records test evidence and its scope.
 
 ## 1. Design
 
@@ -38,7 +38,7 @@ The app is worth switching to for a FinOps practitioner who currently copies pub
 | Eligible shortlist and explanation within each term | Identify the lowest modeled cost among eligible RIs while explicitly comparing it with On-Demand | The explanation handles savings, equality and higher cost. It does not rank commitment risk across terms |
 | Runtime sensitivity graph | Show the downside of underusing a commitment and the cost crossover | The RI line stays flat, On-Demand rises with runtime, dots mark attainable break-even points and the dashed line marks the current assumption |
 | Snapshot metadata and visible assumptions | Make provenance, dates and excluded costs available when interpreting results | October snapshot metadata is visible in the case screenshots; archived rates are not a live quote |
-| Compact summary tables and expandable payment details | Keep decision measures readable while retaining detailed rates/status | Existing supplied screenshots show the comparison layout. The O2/O3 explanatory additions still need a post-merge live screenshot; some shortlist headings can truncate on narrow screens |
+| Compact summary tables and expandable payment details | Keep decision measures readable while retaining detailed rates/status | Figures O2-1 and O2-2 show the live one-year and three-year payment details; Figures O3-1 and O3-2 show the two metric tooltips. Some shortlist headings can truncate on narrow screens |
 | Downloadable review summary | Share the selected scenario, full comparison, eligibility and price provenance with Finance or Procurement | `src/review_summary.py`, `src/decision_view.py`; exported amounts follow the calculated display results and include model limitations |
 
 The first six comparison measures and the original data pipeline were already present in the supplied starting build. Our additions are the constraint filters, shortlist, per-term conditional explanations, runtime sensitivity view, downloadable review summary and their tests, plus presentation improvements. We do not claim inherited features or inherited tests as newly built work.
@@ -58,7 +58,7 @@ The first six comparison measures and the original data pipeline were already pr
 | Fleet allocation, size flexibility and existing discount optimization | Do not model | Requires account-level matching, sharing and coverage information. One instance-equivalent is an illustration, not a fleet strategy |
 | Net present value, financing, resale/exchange proceeds and changing rates | Explicitly exclude | Would require further assumptions or evidence. The MVP uses constant rates/runtime and undiscounted costs |
 | Existing-coverage checkpoint | Open, CR-02 | Casey shows that uncovered On-Demand savings are not incremental savings for an already-covered workload |
-| Finite-project horizon comparison | Implemented in R2 (CR-03) and verified in the combined local app | Compares full RI obligations and any remaining On-Demand hours over the project length Maya enters (§2.6). |
+| Finite-project horizon comparison | Available in the public app and demonstrated in the final recording | Compares full RI obligations and any remaining On-Demand hours over the project length Maya enters (§2.6). |
 
 ### 1.4 Research references
 
@@ -95,7 +95,7 @@ The summary carries the model assumptions with the numbers: one instance-equival
 | Alex | c6i.16xlarge runtime risk: 80% versus 50%, one year/$0 upfront | Three screenshots and independent calculation; no new request |
 | Winnie | Compare two engineering-identified candidate sizes under identical constraints | Ten screenshots; cost-only comparison holds up; no new request |
 | Casey | Avoid buying overlapping coverage for an already-covered workload | Three screenshots; CR-02 proposes an explicit coverage checkpoint |
-| Maya | Match commitment length to an 18-month migration | Three earlier live screenshots of the annualized view, plus R2 branch evidence for the seven project totals (§2.6). |
+| Maya | Match commitment length to an 18-month migration | Final public-app inputs and project table, with seven totals independently reconstructed from AWS prices (§§2.6 and 3.3). |
 | Priya | Decide whether a flexible workload should use the screened Standard RI or investigate a Savings Plan | Three live screenshots and independent calculation; break for the cross-product decision; CR-04 |
 
 All six narratives are retained, including context, sources, alternatives, inputs, interpretation and verdict. They test different decision quantities, even where the instance or price inputs overlap. Casey, Maya and Priya are difficult boundary cases where correct app arithmetic is insufficient for the actual decision. Source access and live observations below are contributor-reported. Missing evidence is not replaced with screenshots from another scenario.
@@ -107,7 +107,7 @@ All six narratives are retained, including context, sources, alternatives, input
 **App:** RI Commitment Explorer  
 **Prepared:** November 7, 2026
 
-> **Evidence status:** Three screenshots supplied by Junxuan Chen on November 7, 2026 document the selected configuration and the $300/$460 budget states. The displayed figures agree with the independent arithmetic below. The author supplied these as captures from the official team deployment linked in Section 3; the reviewer did not independently verify anonymous access or the exact deployed commit.
+> **Evidence status:** Three screenshots supplied by Junxuan Chen on November 7, 2026 document the selected configuration and the $300/$460 budget states. The displayed figures agree with the independent arithmetic below. The author supplied these as captures from the official team deployment linked in Section 3; the reviewer did not independently verify anonymous access.
 
 #### 1. The person and the decision
 
@@ -172,6 +172,10 @@ Raise the cap to **$460**, retaining the other settings. All three one-year paym
 **Figure 3.** Same c6i.large/80% scenario, maximum term one year and upfront cap $460. All three payment methods are eligible. The app selects All Upfront on modeled annual cost, with $135.68 savings versus On-Demand. The row order does not determine eligibility or the cost minimum.
 
 ![One-year 460-dollar budget: all three payment options are eligible](screenshots/jordan/jordan-03-budget-460.png)
+
+**Figure — final public app.** Jordan’s $460 cap admits one-year All Upfront, saving $135.68 per modeled year at 80% runtime.
+
+![Jordan’s final shortlist](screenshots/final-app/jordan.png)
 
 #### 4. Reading the result for their decision
 
@@ -313,7 +317,7 @@ walkthrough. This records access on that date, not a guarantee of future availab
 These constraints apply to the shortlist and chart. The complete comparison tables above them
 remain unfiltered, so their three-year rows are not eligible choices for Alex's one-year decision.
 
-**Screenshot evidence:** Junxuan supplied three additional captures on November 8, 2026 from the team app walkthrough. They show c6i.16xlarge at 80% and 50%, the snapshot metadata, one-year prices and the 80% one-year/$0 constrained result. The 50% image shows the full one-year comparison, rather than the filtered warning or chart. The case holds the same one-year/$0 constraints at 50%; the No Upfront row is identifiable by its $0 initial charge. These captures do not independently establish anonymous access or a deployed commit.
+**Screenshot evidence:** Junxuan supplied three additional captures on November 8, 2026 from the team app walkthrough. They show c6i.16xlarge at 80% and 50%, the snapshot metadata, one-year prices and the 80% one-year/$0 constrained result. The 50% image shows the full one-year comparison, rather than the filtered warning or chart. The case holds the same one-year/$0 constraints at 50%; the No Upfront row is identifiable by its $0 initial charge. These captures do not independently establish anonymous access.
 
 **80% planning scenario:** `c6i.16xlarge`, 80% expected runtime, maximum one-year commitment,
 and maximum upfront payment of $0.
@@ -345,8 +349,11 @@ The contributor's original walkthrough also described the 50% filtered warning a
 **Evidence identity:** AWS publication `2026-10-15T19:13:16Z`, version `20261015191316`;
 the public page shows the same source version and $2.7200/h On-Demand rate as the independently
 checked snapshot. That snapshot's selected RI rate is $1.79928/h, with $0 upfront. Local code
-reference `a534478` and its later request-log-only update `972beb4` are inspection references;
-the deployment's exact commit was not exposed on the page. The contributor references `screenshots/alex-live-verification.json`, which was not supplied. These records and commit references were not independently checked during integration.
+reference `a534478` and its later request-log-only update `972beb4` are inspection references. The contributor references `screenshots/alex-live-verification.json`, which was not supplied.
+
+**Figure — final public app.** At 50% runtime and a $0 upfront cap, Alex’s lowest eligible one-year RI costs $3,848.09 more per year than On-Demand.
+
+![Alex’s final shortlist](screenshots/final-app/alex.png)
 
 #### 4. Reading the result for their decision
 
@@ -513,6 +520,10 @@ For c6i.2xlarge, the app shows an 80% expected billable runtime, one instance-eq
 
 For c6i.4xlarge, the same 80% runtime and one-instance assumption produce an On-Demand price of $0.6800 per hour and a modeled On-Demand baseline of $4,765.44 per year. The one-year No Upfront RI costs $3,940.42 per year and shows $825.02 in modeled annual savings, with the same 66.15% break-even runtime. The screenshots therefore show that c6i.4xlarge has higher modeled costs and higher modeled savings in absolute dollars than c6i.2xlarge under the same assumptions. The chart and the model-limits text also show that these are conditional cost comparisons based on one instance-equivalent, 8,760 modeled hours per year, constant published rates and runtime, and RI charges that remain payable regardless of runtime; the app does not present the result as a purchase recommendation.
 
+**Figure — final public app.** For the larger c6i.4xlarge at 80% runtime with a one-year limit and $0 upfront, Winnie sees $825.02 in annual savings.
+
+![Winnie’s final shortlist](screenshots/final-app/winnie.png)
+
 #### 4. Reading the result for their decision
 
 
@@ -623,6 +634,10 @@ The eligible shortlist contains one option: **1-year No Upfront**, costing **$49
 
 ![Live constraints, single eligible option and conditional savings statement](screenshots/casey/live-shortlist.jpg)
 
+**Figure — final public app.** At 100% runtime and $0 upfront, Casey sees $252.03 in modeled annual savings against uncovered On-Demand usage. His existing coverage changes the purchase decision.
+
+![Casey’s final shortlist](screenshots/final-app/casey.png)
+
 #### 4. Reading the result for their decision
 
 **The number versus the decision.** The app measures savings against an uncovered On-Demand baseline. Casey needs the incremental future cost of buying versus retaining coverage. This is Module 11's kind 3: a stand-in for the real decision quantity. The calculation can be correct while its purchasing interpretation is wrong.
@@ -671,8 +686,8 @@ Keep the existing cost table unchanged for all three answers. The change would h
 
 
 **App:** RI Commitment Explorer  
-**Prepared:** November 7, 2026 · **R2 case updated:** December 4, 2026<br>
-**Decision in brief.** Maya should take a one-year All Upfront RI followed by six months of On-Demand to internal review. For her 18-month project, the R2 branch displays **$832.30** for this strategy, **$856.00** for three-year All Upfront and **$1,116.90** for On-Demand throughout. The one-year strategy saves $23.70 against the three-year commitment under the assumptions below.
+**Prepared:** November 7, 2026<br>
+**Decision in brief.** Maya should take a one-year All Upfront RI followed by six months of On-Demand to internal review. For her 18-month project, the final public app displays **$832.30** for this strategy, **$856.00** for three-year All Upfront and **$1,116.90** for On-Demand throughout. The one-year strategy saves $23.70 against the three-year commitment under the assumptions below.
 
 #### 1. The person and the decision
 
@@ -692,7 +707,7 @@ Without this app, Maya and FinOps can use AWS's published rates in a spreadsheet
 
 **Live app:** [RI Commitment Explorer](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-Figures 1–3 document the earlier public annualized view. The R2 project-total evidence comes from the feature branch. On the combined local build, Chrome also showed the winning 18-month total of $832.30 at 100% runtime. Entering 101% hid the result, and applying 100% restored it. Verification on the final public deployment is pending.
+Figures 1–3 document the earlier public annualized view. After integration, we selected `c6i.large` at 100% runtime on the public app and enabled “Compare a finite project” for 18 months. The lowest modeled project total displayed was **$832.30**.
 
 | Setting | Selected value |
 |---|---|
@@ -701,7 +716,7 @@ Figures 1–3 document the earlier public annualized view. The R2 project-total 
 | Quantity | One instance-equivalent |
 | Maximum acceptable commitment | `3 years`, to inspect both terms |
 | Maximum upfront payment | `$856`, admitting every displayed option for this instance |
-| Project horizon | Enable **Compare a finite project** and enter **18 modeled months** on the R2 branch. Each modeled month has 730 hours. |
+| Project horizon | Enable **Compare a finite project** and enter **18 modeled months** in the public app. Each modeled month has 730 hours. |
 
 The display identifies snapshot **20261015191316**, published **2026-10-15T19:13:16Z**. On-Demand is **$0.0850/hour**, or **$744.60 per modeled year** at the entered runtime. The relevant All Upfront rows show:
 
@@ -724,11 +739,19 @@ The display identifies snapshot **20261015191316**, published **2026-10-15T19:13
 
 ##### Project total in R2 and independent arithmetic
 
-With the settings above, **Project total cost** ranks the one-year All Upfront strategy first. The interface test checks the displayed $832.30, $856.00 and $1,116.90 totals and the lowest-cost message. All 24 tests in `tests/test_project_cost.py` passed on the R2 branch. The linked capture shows that local build. [R2 browser capture](https://github.com/XingJia-Lyu/dso576-project-M10/blob/f0fe3a91123a80e1113cdf6fc9b312f286611d67/docs/r2-project-maya.png) · [R2 interface tests](https://github.com/XingJia-Lyu/dso576-project-M10/blob/f0fe3a91123a80e1113cdf6fc9b312f286611d67/tests/test_project_cost.py)
+The public app ranks one-year All Upfront first. The two captures below show the constraints and the result from the same session.
+
+**Figure 4.** A three-year maximum and an $856 upfront limit admit all six Standard RI options.
+
+![Maya’s selected term and upfront cap](screenshots/final-app/maya.png)
+
+**Figure 5.** At 18 months and 100% runtime, one-year All Upfront plus the On-Demand remainder costs $832.30. Three-year All Upfront costs $856.00.
+
+![Maya’s public project table and decision](screenshots/final-app/maya-project.png)
 
 The app uses 8,760 hours per modeled year. To remain consistent, **18 modeled months means 1.5 modeled years, or 13,140 hours**; six modeled months is 4,380 hours. These are modeling conventions, not a calendar-specific forecast.
 
-The contributor describes a separate `verify_case.py` script (not supplied in this package) that reads the recorded upfront and recurring payment components, uses Decimal arithmetic, and **does not import the app's calculation functions**. It charges every RI for its complete term. A one-year reservation is followed by 4,380 On-Demand hours; a three-year reservation retains its entire obligation even though the project ends earlier.
+The independent check in §3.3 reads the publisher’s original CSV. It charges the full RI obligation even when demand ends early and adds On-Demand only for project hours after the purchased RI expires.
 
 ```text
 On-Demand for the whole project:
@@ -740,7 +763,7 @@ Three-year All Upfront, full obligation:
 Difference between the two RI strategies =    $23.70
 ```
 
-For completeness, the same script checks all six RI options using this rule:
+The final project table shows the following seven alternatives:
 
 | Strategy | Modeled cost including all resulting RI obligations |
 |---|---:|
@@ -752,7 +775,7 @@ For completeness, the same script checks all six RI options using this rule:
 | Three-year No Upfront, entire contract | $983.40 |
 | On-Demand throughout | $1,116.90 |
 
-This identifies the minimum **among these seven specified strategies**. It is not an exhaustive optimization across every AWS product, purchase date, resale or portfolio-sharing arrangement. The source inputs come from the repository's processed snapshot; the independent check verifies arithmetic, not the full raw-data pipeline or whether prices will remain available.
+This identifies the minimum **among these seven specified strategies**. It is not an exhaustive optimization across every AWS product, purchase date, resale or portfolio-sharing arrangement. Section 3.3 compares each displayed total with an independent calculation from the original AWS price snapshot. The model assumes those prices hold throughout the project.
 
 #### 4. Reading the result for their decision
 
@@ -768,11 +791,11 @@ This is a **kind 5, which dates belong** issue: 18 months of demand do not estab
 
 #### 5. The verdict: prove or break
 
-**Verdict.** At the recorded prices, one-year All Upfront plus six months of On-Demand has the lowest modeled cost of the seven strategies. The combined local app displays that result directly. The $23.70 advantage depends on the service retiring on schedule and on the recorded On-Demand rate holding for the last six months.
+**Verdict.** At the recorded prices, one-year All Upfront plus six months of On-Demand has the lowest modeled cost of the seven strategies. The project table identifies this strategy as the lowest-cost choice. The $23.70 advantage depends on the service retiring on schedule and on the recorded On-Demand rate holding for the last six months.
 
 Compared with a spreadsheet, the project table lets Maya inspect all seven totals under the same runtime, budget and demand horizon. Before advancing the one-year option, Engineering should confirm the retirement date and FinOps should check remaining coverage, negotiated prices and the $460 upfront payment.
 
-CR-03 is implemented in [PR #9](https://github.com/XingJia-Lyu/dso576-project-M10/pull/9). As of December 4 the PR was open. The public reproduction check is to enter the settings above and confirm the three displayed totals and the winning strategy.
+CR-03 is implemented in [PR #9](https://github.com/XingJia-Lyu/dso576-project-M10/pull/9). The feature is included in the integrated build. To reproduce the public check, use the settings above and read the lowest modeled project total.
 
 ##### Sources and reproducibility
 
@@ -783,7 +806,7 @@ Official sources reviewed November 7, 2026. The quotes identify the supporting t
 3. **Amazon Web Services**, [Purchasing On-Demand Instances for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-on-demand-instances.html). Supporting sentence: “There is no long-term commitment required when you purchase On-Demand Instances.” Supports the uncommitted remainder alternative.
 4. **Amazon Web Services**, [Sell Reserved Instances for Amazon EC2 in the Reserved Instance Marketplace](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ri-market-general.html). Supporting sentence: “You own your Reserved Instance until it's sold.” Supports excluding an assumed automatic exit.
 
-The contributor references repository `7206a34`, `verify_case.py`, `calculation-output.txt`, `calculation-results.json` and `live-evidence.json`. Those supporting files were not supplied, so their contents, recorded hash and commit are not independently verified here. Section 3.5 provides an executed scalar check of the stated arithmetic. Matching displayed amounts and source metadata does not independently identify the deployed commit or authenticate the full raw-to-processed pipeline.
+Reproduce the project comparison with the source download and the Maya check in §3.3.
 
 ### 2.7 Priya
 
@@ -791,7 +814,7 @@ The contributor references repository `7206a34`, `verify_case.py`, `calculation-
 **Prepared:** November 8, 2026<br>
 **Decision in brief.** Do not approve a Standard Reserved Instance from this app alone. Use the result to screen the RI side, then compare it with an account-specific Savings Plans recommendation and Engineering's migration plan before committing.
 
-> **Evidence status:** Three screenshots were captured from the public team deployment with the selected inputs visible. The committed `verify_priya.py` independently reproduces the displayed RI-versus-On-Demand values without importing the app's calculation code. The public deployment was reopened without signing in on November 9, 2026. This evidence verifies the observed scenario, not the app's exact deployed commit or any real AWS account recommendation.
+> **Evidence status:** Three screenshots were captured from the public team deployment with the selected inputs visible. The committed `verify_priya.py` independently reproduces the displayed RI-versus-On-Demand values without importing the app's calculation code. The public deployment was reopened without signing in on November 9, 2026. This evidence covers the observed scenario. Account-specific recommendations require actual usage and contract data.
 
 #### 1. The person and the decision
 
@@ -842,6 +865,10 @@ Savings Plan result:   unavailable — no Savings Plan rates or account recommen
 
 One row in this calculation is one purchase option for one `c6i.large` instance-equivalent in the fixed public-price scope. The result includes the Standard RI and On-Demand rows for that configuration. It leaves out Compute Savings Plans, EC2 Instance Savings Plans, other instance families and Regions, private prices, credits, existing commitments and the account's real usage history.
 
+**Figure — final public app.** At 80% runtime and $0 upfront, Priya sees $103.11 in annual savings for the eligible one-year No Upfront RI. Her account-specific Savings Plan comparison requires separate evidence.
+
+![Priya’s final shortlist](screenshots/final-app/priya.png)
+
 #### 4. Reading the result for their decision
 
 The $103.11 is a valid conditional comparison: if this workload is an uncovered `c6i.large` in `us-east-1`, if 80% runtime is a good forecast, if public prices apply, and if Priya is choosing only between this RI and On-Demand, the one-year No Upfront RI costs less in the model. The 66.15% value is the modeled runtime where that RI and On-Demand have equal annual cost.
@@ -890,6 +917,8 @@ Let `H = 8,760` modeled hours/year, `Y` be 1 or 3 years, `u` be a finite runtime
 | Annual savings vs OD | `S = O - A`, USD per modeled year | Positive/zero/negative means lower/equal/higher modeled RI cost |
 | Break-even runtime | `b = A / (p × H)`, displayed as percent | A threshold, not a forecast; do not clamp values above 100% |
 | Comparison status | Sign of the unrounded `S` | Must agree with computed savings, even if displayed currency rounds near zero |
+| Project total | For project hours `P = 730 × months`, On-Demand costs `p × u × P`. Each eligible RI costs `C + p × u × max(P − H × Y, 0)`. | Charge the full RI obligation once, including charges after the project ends. |
+| Lowest project strategy | Minimum unrounded project total across On-Demand and all eligible RI strategies. | Report all tied minima within the selected term and upfront limits. |
 | Lowest-cost eligible RI | Minimum `A` within each allowed term after budget filtering | Preserve ties; no global claim across products or commitment risks |
 
 `src/scenario.py` calculates financial measures with Decimal precision 28. `src/views.py` formats display values. The stored effective rate is display-only and does not drive the main scenario calculations; source correctness of that stored field must therefore be assessed separately. Showing a value with fewer decimals is presentation, not evidence that the original rate changed.
@@ -901,10 +930,10 @@ The independent reference now reads the full **matching October source**, rather
 - Publisher: Amazon Web Services, EC2 regional Bulk Price List, `us-east-1`.
 - Fixed original URL: https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/20261015191316/us-east-1/index.csv
 - Version: `20261015191316`; publication: `2026-10-15T19:13:16Z`.
-- Actual retrieval: `2026-11-28T02:07:01.035798+00:00`; size: 302,869,403 bytes.
+- Download receipt and retrieval timestamp: `checks/r5-results/summary.json`. File size: 302,869,403 bytes.
 - Original SHA-256: `b16d15172cfffa5e748df7f57d1d314943470ec0bc538c48493248e73f4d3c57`.
 - Original population: 393,649 data records, 93 columns. The reference independently selected 99 comparable rate components and reconstructed 54 options, across nine C6i types, two terms and three payment options.
-- App observations: local base commit `066fceff8b4af0ce89f3bb309a9ed997e275fb5c`; prepared Parquet SHA-256 `4ab3145b4a84537737370c308f325fbf5e3fc8c821ced0636d62ef00bd58e1a1`. The collector also records source-file hashes. This does not establish the deployed commit.
+- App observations: fresh capture from merged commit `fe7dd819289299237406d5d1c59d671719d65573`; prepared Parquet SHA-256 `4ab3145b4a84537737370c308f325fbf5e3fc8c821ced0636d62ef00bd58e1a1`. The collector also records source-file hashes.
 
 The scope is Compute Instance; `us-east-1`; Linux; Shared; Used capacity; pre-installed S/W `NA`; No License required; OnDemand market; non-bare-metal `c6i.*`; On-Demand or Standard RI only. Hrs components require range 0 to Inf; upfront Quantity components have blank ranges. Ambiguous, missing or unsupported in-scope components stop the independent check.
 
@@ -963,7 +992,7 @@ PASS
 | Displayed tables and per-term lowest eligible cost | 648 local states: each type at 0/50/80/100%, maximum term 1 or 3, and all declared upfront boundaries explicitly set | Exact displayed dollar strings/status, shortlist keys, cheapest payment options and conditional message amounts |
 | Actual serialized chart | Those same 648 states, including line grids, threshold dots and entered-runtime markers | Check actual emitted datasets and x/y fields, not merely that a chart exists |
 
-**Readable side-by-side examples.** These displayed values are local AppTest observations collected from the actual app, with expectations independently derived from the October source. The comparison was performed locally against the recorded app version; it does not authenticate the current live deployment.
+**Readable side-by-side examples.** These displayed values are local AppTest observations collected from the actual app, with expectations independently derived from the October source. The comparison used the recorded local app version.
 
 | Selection | Independent source result | Captured app result |
 |---|---|---|
@@ -980,6 +1009,24 @@ PASS
 
 The 329,862 checks include numeric comparisons, exact membership/uniqueness, source identity and coverage assertions; values repeat across states, and the declared selections are counted separately above. Complete field-level expected/observed results are in `checks/r5-results/comparisons.csv.gz`; source identity, counts and mismatches are in `summary.json`. Source option count and budget boundaries are derived each run rather than hard-coded as acceptance values.
 
+**Maya’s finite project.** The following check reads the same original AWS CSV and compares its independently calculated totals with the final app table visible at 03:21 in `demo.mp4`. Use the download command above, then run:
+
+```sh
+uv run python checks/check_maya_demo.py data/raw/ec2_us-east-1_20261015191316.csv
+```
+
+| Strategy | Original AWS calculation | Final app |
+|---|---:|---:|
+| 1y All Upfront | $832.30 | $832.30 |
+| 1y Partial Upfront | $841.89 | $841.89 |
+| 3y All Upfront | $856.00 | $856.00 |
+| 1y No Upfront | $864.87 | $864.87 |
+| 3y Partial Upfront | $910.17 | $910.17 |
+| 3y No Upfront | $983.40 | $983.40 |
+| On-Demand only | $1,116.90 | $1,116.90 |
+
+All seven displayed totals agree to the cent. The minimum is $832.30, a $23.70 advantage over three-year All Upfront. This scenario check is separate from the 329,862 comparisons above.
+
 **Precision:** Financial comparisons allow absolute 1e-20 units (effective rate 1e-24) for finite 28-digit app division; exact status and option sets must agree. Displayed dollar strings match exactly. Chart floats allow 1e-8 USD or percentage points, far below a displayed cent. A stored effective rate is checked separately against source components.
 
 At 80%, c6i.large one-year No Upfront has unrounded RI annual cost $492.57480 and savings $103.10520. Its threshold is 66.15294117647...%, so 66.15% is a rounded display. Recalculating from the compact displayed $0.0562/hour instead of the original $0.05623 creates a $0.26 apparent annual difference. The checker uses full original rates and rounds once for display. Three-year All Upfront remains a $856 full obligation even though its annualized cost is $285.33.
@@ -988,7 +1035,7 @@ At 80%, c6i.large one-year No Upfront has unrounded RI annual cost $492.57480 an
 
 The check now covers every current option's prices and the main local cost, savings, threshold, constraint and sensitivity outputs on the declared matrix. Wrong observed prices, savings, source versions, missing/duplicate options, chart dots/lines/markers and decision messages are rejected by hand-checkable verifier tests. This closes R5's missing original-file scan and rerun evidence gap without claiming a previously wrong price.
 
-It does **not** prove every browser interaction, the live deployment's identity, future prices, actual company savings or negotiated marginal costs. UI evidence covers 648 stated local states, while constraint boundaries and all integer runtimes are checked in code. The constant-price model still excludes real account usage, existing commitments and private discounts. A new main result such as a planning-horizon model must be added to this audit when introduced. The old optional preparation test still skips if its particular unversioned source filename is absent; the separate R5 checker above explicitly reads the complete matching versioned original instead.
+It does **not** prove every browser interaction, future prices, actual company savings or negotiated marginal costs. UI evidence covers 648 stated local states, while constraint boundaries and all integer runtimes are checked in code. The constant-price model still excludes real account usage, existing commitments and private discounts. The separate finite-project check in §3.3 covers all seven strategies in Maya’s recorded 18-month scenario. The old optional preparation test still skips if its particular unversioned source filename is absent; the separate R5 checker above explicitly reads the complete matching versioned original instead.
 
 ### 3.5 Cross-case arithmetic and evidence limits
 
@@ -1032,13 +1079,27 @@ The earlier c6i.large runtime captures support Section 3's reference calculation
 
 ### 3.6 O2 payment detail and O3 terminology clarifications
 
-**O2 — cash amounts by contract year.** The payment-details expander adds columns for upfront at purchase, Year 1 recurring, Year 1 total cash, Year 2 recurring, Year 3 recurring, and total over the selected term. The recurring amount for each modeled contract year is `RI hourly rate × 8,760`; Year 1 total cash is `upfront + Year 1 recurring`; total over term is `upfront + RI hourly rate × 8,760 × term years`. One-year options show dashes for Years 2 and 3. Upfront is included once in each total. The main comparison table and its annualized cost, savings, break-even and chart calculations are unchanged.
+**Live app observation.** We selected `c6i.12xlarge` at 80% expected billable runtime on the public team app. The four captures below show the expanded payment tables and the two metric definitions.
 
-These are model estimates using 8,760 hours for each contract year. They help Finance distinguish first-year cash from the recurring modeled amount and the full-term obligation; they do not specify calendar billing dates, monthly invoice amounts, taxes, or company-specific charges. The code is in `src/views.py`. The combined local app displayed the one-year and three-year cash tables. Screenshots of these tables on the final public deployment are pending.
+**O2 — cash amounts by contract year.** The expanded payment details show the upfront amount, recurring amount for each modeled contract year, Year 1 total cash, and total over the term. The recurring amount is `RI hourly rate × 8,760`; Year 1 total cash is `upfront + Year 1 recurring`; total over term is `upfront + RI hourly rate × 8,760 × term years`. Upfront is included once in each total. In the one-year screenshot, the Partial Upfront row shows $5,629.00 upfront, $5,629.18 Year 1 recurring, and $11,258.18 for both Year 1 total cash and total over term. The three-year screenshot shows $10,927.00 upfront, $3,642.41 recurring per modeled year, $14,569.41 Year 1 total cash, and $21,854.22 total over term for Partial Upfront. One-year options show dashes for Years 2 and 3. These are modeled amounts based on 8,760 hours per contract year, not monthly invoice schedules or company-specific bills. The main table's annualized cost, savings, break-even and chart calculations remain unchanged. I manually compared the payment-detail totals with the corresponding RI costs in the main tables for both terms; the amounts matched in the live app. This was a visual/manual consistency check, not a dedicated automated O2 test.
 
-**O3 — metric explanations.** The contribution adds clarifications while keeping the existing metric labels. Help text explains that expected billable runtime is an assumption about the share of modeled hours needed, not CPU utilization, and that one instance-equivalent means one instance of the selected type. Captions below the comparison tables explain RI/year as annualized cost rather than a payment schedule, Savings/year relative to On-Demand at the selected runtime (including the meaning of negative savings), and Break-even (%) as the runtime where modeled costs are equal. Captions below the payment-detail tables distinguish recurring RI/h, which excludes upfront and remains due while idle, from effective RI/h, which spreads upfront across contract hours for comparing payment options. Effective RI/h is not the hourly bill or the savings versus On-Demand.
+**Figure O2-1.** Live app at 80% expected runtime with one-year payment details expanded. The table shows upfront, Year 1 recurring, Year 1 total cash, and total over term.
 
-The O3 clarifications change no formulas or result values. The code change is in `src/views.py`; a local Chrome check confirmed the recurring and effective hourly rate explanations were readable with their currency symbols in both expanders. A final public screenshot is pending. The definitions in Section 3.1 state the calculation rules independently of whether the explanatory text is visible in the deployed app.
+![One-year RI payment details](screenshots/final-app/o2-one-year-details.png)
+
+**Figure O2-2.** Live app at 80% expected runtime with three-year payment details expanded. The table shows recurring amounts for all three modeled contract years and the total over term.
+
+![Three-year RI payment details](screenshots/final-app/o2-three-year-details.png)
+
+**O3 — metric explanations.** The metric names remain unchanged. Hovering over the Expected billable runtime question mark explains that the value is the share of 8,760 modeled annual hours for which the instance is expected to be needed, not CPU utilization. Hovering over the Instance-equivalents question mark explains that the estimate covers one instance of the selected type. The comparison-table caption defines RI/year, Savings/year and Break-even (%); the payment-details caption distinguishes recurring RI/hour from effective RI/hour and explains that effective RI/hour is an average for comparing options, not the hourly bill or savings versus On-Demand. I manually inspected both hover messages and the explanatory captions in the live app; these were visual/manual checks, not dedicated automated O3 tests.
+
+**Figure O3-1.** Live app tooltip for Expected billable runtime, showing 80.00% runtime.
+
+![Expected billable runtime help text](screenshots/final-app/o3-runtime-definition.png)
+
+**Figure O3-2.** Live app tooltip for Instance-equivalents, showing that the model covers one instance of the selected type.
+
+![Instance-equivalents help text](screenshots/final-app/o3-instance-equivalents-definition.png)
 
 
 ## 4. Tests and hardening
@@ -1082,6 +1143,8 @@ This is an observed contributor-run result for that local checkout, not a claim 
 These properties have practical limits. Automated assertions cover specified fixtures and paths; they do not prove the absence of every defect. An internal chart-element check establishes that the app emits a chart in the tested environment, not that every browser renders it legibly. The supplied online screenshots provide a separate visual check for the displayed case states.
 
 ### 4.3 What was added beyond the starting build
+
+**Tests retained from the MVP.** We compared the pytest collection from the MVP case revision (`066fcef`) with the merged app (`fe7dd81`) using `python -m pytest --collect-only -q`. All 69 original test IDs appear among the final 134. No original test case was removed.
 
 The earlier decision-support tests comprise **seven executed cases**: one budget/term-boundary case; one no-eligible-RI case; three parameterized invalid-budget cases; one sensitivity/reference case; and one UI interaction case. The R4.1 contribution adds an eighth decision test, `test_summary_names_lowest_cost_eligible_option_for_each_term`, which asserts the exact lowest-cost choice and savings in both term summaries. The earlier seven tests target the new filters and sensitivity chart rather than repeat only the inherited financial fixtures. The R4.1 summary test additionally checks the displayed minimum-cost option for both terms. The UI test selects `c6i.large`, verifies a chart exists, applies a one-year/$0 budget, checks the shortlist, and changes runtime to zero to check the higher-cost warning. Existing interface expectations were adjusted for the additional shortlist table.
 
@@ -1173,25 +1236,32 @@ env UV_CACHE_DIR=/private/tmp/uv-cache-dso576-project-M10 uv run python -m pytes
 SKIPPED [1] tests/test_preparation_integration.py:14: Full raw snapshot is optional for runtime-only checkout
 ```
 
-The skipped test requires the optional full raw snapshot. This is a separate recorded contribution run, not a combined run of the final integrated build. Section 4.9 reports the separate test run on the combined local code.
+The skipped test requires the optional full raw snapshot. This was the R4 contribution run. Section 4.9 records the full test run on merged main, including the R4 tests.
 
-**O2/O3 verification boundary.** O2 adds a payment table and O3 explains the displayed metrics in `src/views.py`. The two changes leave the financial formulas unchanged. Sections 1.2 and 3.1 document the outputs. The combined local test result is in Section 4.9. The public deployment's exact revision and post-deployment payment-table screenshots were not verified in this run.
+**Finite-project regression checks.** In a separate copy of the merged code, we introduced each error in isolation and ran the corresponding existing test in `tests/test_project_cost.py` with `python -m pytest -q --tb=short`. Both tests passed again after the original code was restored.
+
+| Deliberate error | Existing test | Observed failure |
+|---|---|---|
+| Set the On-Demand remainder to zero after the RI expires. | `test_maya_eighteen_month_totals_and_lowest_strategy` | Expected $372.30 for the final six months, received $0. One test failed. |
+| Make the displayed project recommendation use the maximum total. | `test_app_project_comparison_reproduces_maya_and_updates_inputs` | The displayed minimum failed the assertion for $832.30. One test failed. |
+
+**O2/O3 verification scope.** O2 adds contract-year payment details and O3 explains the displayed metrics in `src/views.py`; neither changes the financial formulas. The payment totals and displayed explanations were manually checked in the live UI and are documented with screenshots in Section 3.6. No dedicated automated tests for the O2 payment table or O3 tooltip text are claimed. The combined local suite is reported separately in Section 4.9.
 
 ### 4.8 Remaining verification boundaries
 
 The legacy optional full-source integration test remains skipped because it expects `data/raw/ec2_us-east-1.csv`; this skip is not a passed test. Separately, the R5 audit reconstructs every current option directly from the matching versioned October original and compares the complete option set, prices and declared main-result matrix with app observations. The earlier September corroboration is historical evidence and is not the source for that reconciliation.
 
-Six case narratives are integrated. Alex's three case screenshots are included; the originally referenced verification JSON was not supplied. Casey/Maya referenced calculation scripts and evidence logs were not supplied. Their stated arithmetic is reproducible in Section 3.5, but that does not validate the absent files. Priya's three live-app screenshots and independent check are supplied in the repository. Anonymous access to the public app and unlisted video was checked again on November 9, 2026, but this integration does not authenticate the exact deployed commit. No actual Riot user research, measured user benefit, full-cost coverage or optimization across all AWS products is claimed.
+Six case narratives are integrated. Alex's three case screenshots are included; the originally referenced verification JSON was not supplied. Section 3.5 reproduces Casey’s arithmetic. For Maya, Section 3.3 reconstructs the full project comparison directly from AWS price records. Priya's three live-app screenshots and independent check are supplied in the repository. The six final case captures were taken in a fresh browser session on the public app. Section 4.9(e) compares the final recording with the case results. No actual Riot user research, measured user benefit, full-cost coverage or optimization across all AWS products is claimed.
 
-The original-source checker and its reports establish the declared local price and result comparisons. The download AppTest establishes agreement between the locally served CSV and the locally displayed comparison. Neither establishes the identity of the deployed public version or verifies every browser's rendering. The current download represents the annualized comparison model; additional main results require corresponding export fields and checks.
+The original-source checker and its reports establish the declared local price and result comparisons. The download AppTest establishes agreement between the locally served CSV and the locally displayed comparison. Browser rendering was checked separately in the scenarios described above. The current download represents the annualized comparison model; additional main results require corresponding export fields and checks.
 
 These tests do not establish actual workload demand, company discounts, available commitment coverage or realized savings. They protect the stated public-price model and specific user interactions.
 
-### 4.9 R7.1 Hardening checks on December 4, 2026
+### 4.9 R7.1 Hardening checks
 
 **(a) Heavy everyday use.** In a fresh Chrome session on the public link, we ran eight cycles alternating c6i.large and c6i.xlarge, one- and three-year maximum terms, upfront caps of $0, $200, $400 and $1,000, and runtime of 80%, 60%, 0% and 100%. One sequence changed the machine first and runtime last. The other changed runtime first and the machine last. The comparison and planning section remained available, the runtime tile and machine heading followed the inputs, and the displayed cap matched the entered amount in all eight public cycles. On the combined local build, changing the term and then the machine reset a custom $200 or $1,000 cap to $0 in four cycles. This could remove affordable options from the shortlist. We retained the user's actual custom amount in session state and restored it on machine changes. On a fresh local server all eight cycles retained the expected cap. The browser check is reproducible with `checks/r7_browser.py` and the dashboard URL.
 
-**(b) Unusual selections.** With c6i.large at 80%, the public app displayed an annual On-Demand baseline of $595.68. Typing 101% left that table visible before Enter. The local build incorporates O4: the validation message appeared immediately and the comparison disappeared. Entering 60% and pressing Enter restored the table at $446.76. The original O4 browser test also verified 101% to 100% and −1% to 0%, including the pending edit before Enter. Zero and 100 are valid endpoints. The public build still exhibited the stale-table issue when checked on December 4.
+**(b) Unusual selections.** During the earlier public check, c6i.large at 80% displayed an annual On-Demand baseline of $595.68. Typing 101% left that table visible before Enter. The local build incorporates O4: the validation message appeared immediately and the comparison disappeared. Entering 60% and pressing Enter restored the table at $446.76. The original O4 browser test also verified 101% to 100% and −1% to 0%, including the pending edit before Enter. Zero and 100 are valid endpoints. In a fresh public session after integration, we changed the runtime from 100% to 101%. The error appeared and both the pricing table and the project result disappeared before Enter was pressed. Applying 100% again restored the $832.30 project result.
 
 **(c) Tiny groups.** Setting a one-year maximum and a zero upfront budget leaves one eligible reserved option, No Upfront. The review-summary test checks that exactly one option is marked eligible. That row represents one published contract price. Its rank describes the available contracts under the selected limits. There is no sample of customers, reliability percentage or estimate of realized savings behind the rank. A minimum sample-size threshold would hide a valid contract.
 
@@ -1199,4 +1269,44 @@ These tests do not establish actual workload demand, company discounts, availabl
 
 The AWS overview identifies several ways to produce plausible but wrong prices. The reader skips the five metadata lines and preserves the literal `NA` software flag. The filters use the region code and fix the operating system, tenancy, capacity, licensing and market scope. Lease and payment spelling variants are normalized. Hourly range limits retain the literal `Inf`. The preparation code uses SKU and offer-term code to associate hourly and upfront components, retains legitimate zero charges and rejects malformed or duplicate components. We use the pinned us-east-1 snapshot (version 20261015191316). It describes published prices at one point in time. Actual invoices, private discounts and future changes require other evidence.
 
-**(e) Consistency.** For c6i.large, 8,760 hours × 80% × $0.085 per hour gives $595.68 per modeled year. At 60% it gives $446.76. The public and local browser sessions displayed both values. The README gives the same worked example, and Jordan's case in Section 2 gives the same 80% figure. After integrating R2 with R1 and the other changes, the combined local suite passed 133 tests. One optional full-source integration test skipped because its raw CSV was absent. The final demo recording was unavailable for this comparison. Consistency with that recording and deployment of the local fixes remain unverified.
+**(e) Consistency.** For c6i.large, 8,760 hours × 80% × $0.085 per hour gives $595.68 per modeled year. At 60% it gives $446.76. The public and local browser sessions displayed both values. The README gives the same worked example, and Jordan's case in Section 2 gives the same 80% figure. An earlier integration run reported 109 passed and one skipped. The transcript below records a fresh run on merged main. The final five-minute recording (`demo.mp4`) shows Maya selecting a strategy for an 18-month project at 100% runtime. At 01:10, the annual On-Demand baseline is $744.60 (8,760 × $0.085). At 03:21, the project table shows $832.30 for one-year All Upfront plus the On-Demand remainder, $856.00 for three-year All Upfront and $1,116.90 for On-Demand throughout. These match Section 2.6. At 04:45, the conclusion names the one-year strategy as the option Maya should take to internal review.
+
+#### Full test run on merged main
+
+We ran the full pytest suite from a clean checkout of team `main` at commit `fe7dd819289299237406d5d1c59d671719d65573` (PR #11). The command ran from the repository root and exited with status 0. The checkout did not contain the optional raw CSV at `data/raw/ec2_us-east-1.csv`.
+
+Command:
+
+```sh
+uv run --locked python -m pytest -rs
+```
+
+Complete terminal output (stdout and stderr):
+
+```text
+Using CPython 3.13.9 interpreter at: /opt/anaconda3/bin/python3
+Creating virtual environment at: .venv
+Installed 37 packages in 158ms
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-9.1.1, pluggy-1.7.0
+rootdir: /private/tmp/M10-validation-sRfQ4K
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1
+collected 134 items
+
+tests/test_data.py .....................................                 [ 27%]
+tests/test_decision.py ........                                          [ 33%]
+tests/test_interface.py .......                                          [ 38%]
+tests/test_my_additions.py ..                                            [ 40%]
+tests/test_original_price_audit.py ......................                [ 56%]
+tests/test_preparation_integration.py s                                  [ 57%]
+tests/test_project_cost.py ........................                      [ 75%]
+tests/test_review_summary.py ..............                              [ 85%]
+tests/test_scenario.py ..................                                [ 99%]
+tests/test_validation_r3.py .                                            [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_preparation_integration.py:14: Full raw snapshot is optional for runtime-only checkout
+======================= 133 passed, 1 skipped in 14.06s ========================
+```
