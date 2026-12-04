@@ -70,7 +70,7 @@ A filled request (from the class lottery app):
 - **Change:** Add an optional finite-horizon comparison alongside the constant-runtime view. Count every resulting RI obligation, including charges after demand ends; add an On-Demand remainder when a shorter RI expires. Clearly state constant future price, modeled-month, reuse and resale assumptions. Preserve existing tables and avoid claiming exhaustive purchasing optimization.
 - **Priority:** medium
 - **Acceptance:** The stated 18-month case reproduces $1,116.90 On-Demand, $832.30 one-year All Upfront plus remainder, and $856 three-year full obligation. Zero/invalid horizons are handled explicitly. Contract obligations are never prorated away when demand ends. Existing runtime/budget comparisons are unchanged.
-- **Status:** open — proposal only; not implemented
+- **Status:** implemented and locally verified on `fix/r2-project-horizon`; integration into `main` follows the team's R2 pull-request workflow. See `docs/r2-project-horizon.md` and `tests/test_project_cost.py`. Public deployment has not been verified.
 
 ### CR-04: Put the RI-only scope beside the shortlist verdict
 
