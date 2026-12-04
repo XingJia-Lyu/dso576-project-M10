@@ -4,6 +4,11 @@ import pandas as pd
 import streamlit as st
 from src.decision import eligible_options, sensitivity_table
 from src.views import usd, percent
+from src.review_summary import build_review_summary
+
+
+def _mark_upfront_budget_custom():
+    st.session_state['_custom_upfront_amount'] = st.session_state['max_upfront']
 
 
 def render_decision_support(results, utilization):
@@ -14,10 +19,28 @@ def render_decision_support(results, utilization):
     st.caption('For one instance-equivalent. These filters affect the shortlist and chart below; the full comparison above remains available.')
     a, b = st.columns(2)
     max_years = a.selectbox('Maximum acceptable commitment (years)', [1, 3], index=1, key='max_years')
+    instance = results.instance_type.iloc[0]
+    default_budget = float(results.ri_upfront_usd.max())
+    if st.session_state.get('_max_upfront_instance') != instance or 'max_upfront' not in st.session_state:
+        st.session_state['max_upfront'] = st.session_state.get('_custom_upfront_amount', default_budget)
+        st.session_state['_max_upfront_instance'] = instance
     budget = b.number_input('Maximum upfront payment (USD)', min_value=0.0,
-                            value=float(results.ri_upfront_usd.max()), step=100.0,
-                            key='max_upfront')
+                            step=100.0, key='max_upfront',
+                            on_change=_mark_upfront_budget_custom)
     eligible = eligible_options(results, max_years, budget)
+    try:
+        summary = build_review_summary(results, utilization, max_years, budget)
+    except ValueError as exc:
+        st.error(f"Review summary is unavailable: {exc}")
+    else:
+        source = results.iloc[0]
+        runtime_label = format((utilization * 100).normalize(), 'f')
+        st.download_button(
+            'Download review summary (CSV)', data=summary,
+            file_name=f'ri-review-{source.instance_type}-{source.price_list_version}-{runtime_label}pct.csv',
+            mime='text/csv', key='review_summary_download', on_click='ignore',
+        )
+        st.caption('The download includes the current inputs, AWS snapshot and all options in the comparison above. Eligible marks the current shortlist. These are public-price scenarios, not an actual bill.')
     if eligible.empty:
         st.info('No RI options meet both constraints. On-Demand remains a baseline without an RI upfront payment or term commitment. Adjust the constraints to explore more options.')
         return

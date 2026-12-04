@@ -51,9 +51,17 @@ def render_comparison(results: pd.DataFrame, instance_type: str, utilization: De
     row = results.iloc[0]
     st.subheader(f"Purchase options · {instance_type}")
     a,b,c = st.columns([1, 1.2, 1])
-    a.metric("Expected billable runtime", percent(utilization))
+    a.metric(
+        "Expected billable runtime",
+        percent(utilization),
+        help="Share of 8,760 modeled hours per year for which this instance is expected to be needed. This is an estimate, not CPU utilization.",
+    )
     b.metric("On-Demand (USD / hour)", hourly(row.on_demand_hourly_usd))
-    c.metric("Instance-equivalents", "1")
+    c.metric(
+        "Instance-equivalents",
+        "1",
+        help="This estimate covers one instance of the selected type.",
+    )
     st.caption(f"AWS price snapshot · Published {row.publication_date} · Version {row.price_list_version}")
     st.caption("Annualized RI cost allocates the full commitment across its term; it is not an annual payment schedule. Upfront payment is shown separately.")
     for years, title in [(1,"One-year commitment"),(3,"Three-year commitment")]:
@@ -90,14 +98,45 @@ def render_comparison(results: pd.DataFrame, instance_type: str, utilization: De
                          "Annual savings vs OD (USD)": st.column_config.TextColumn("Savings / year ($)", width="small"),
                          "Break-even runtime": st.column_config.TextColumn("Break-even (%)", width="small"),
                      })
+        st.caption(
+            "RI / year is the modeled annual RI cost, including upfront averaged over the term; "
+            "it is not a payment schedule. Savings / year compares this cost with On-Demand at "
+            "the selected runtime; a negative value means RI costs more. Break-even (%) is the "
+            "runtime at which modeled RI and On-Demand costs are equal."
+        )
         with st.expander(f"{years}-year payment details and comparison status"):
+            cash_timing = []
+            for r in term.itertuples():
+                recurring_by_year = [usd(r.ri_hourly_usd * Decimal(8760))]
+                recurring_by_year.extend(
+                    [usd(r.ri_hourly_usd * Decimal(8760))] * (years - 1)
+                )
+                recurring_by_year.extend(["—"] * (3 - years))
+                cash_timing.append({
+                    "Payment": r.purchase_option,
+                    "Upfront at purchase ($)": usd(r.ri_upfront_usd),
+                    "Year 1 recurring ($)": recurring_by_year[0],
+                    "Year 1 total cash ($)": usd(
+                        r.ri_upfront_usd + r.ri_hourly_usd * Decimal(8760)
+                    ),
+                    "Year 2 recurring ($)": recurring_by_year[1],
+                    "Year 3 recurring ($)": recurring_by_year[2],
+                    "Total over term ($)": usd(
+                        r.ri_upfront_usd + r.ri_hourly_usd * Decimal(8760 * years)
+                    ),
+                })
+            st.caption("Yearly recurring amounts exclude upfront and use 8,760 modeled hours per contract year. Year 1 total cash and total over term include upfront. These are estimates, not a monthly payment schedule or company-specific bill.")
+            st.table(pd.DataFrame(cash_timing))
             st.table(pd.DataFrame(display)[["Purchase option", "Recurring RI / h",
                      "Effective RI / h", "Comparison status"]].rename(columns={
                          "Purchase option": "Payment", "Recurring RI / h": "Recurring RI ($ / hour)",
                          "Effective RI / h": "Effective RI ($ / hour)",
                          "Comparison status": "Comparison"}))
-        if term.annual_savings_vs_od_usd.lt(0).any():
-            st.caption("Negative savings mean a modeled cost increase versus On-Demand at the entered runtime.")
+            st.caption(
+                "`Recurring RI ($ / hour)` is the ongoing RI charge per contract hour, excluding upfront; it remains due while the instance is idle. "
+                "`Effective RI ($ / hour)` includes upfront spread across the modeled contract hours. "
+                "It is an average for comparing payment options, not the hourly bill or savings versus On-Demand."
+            )
         if term.break_even_utilization.gt(1).any():
             st.warning("A break-even runtime above 100% is unattainable within the modeled runtime range.")
     st.info("One-year and three-year commitments cover different periods. Annualization does not make their duration or workload risks equivalent.")

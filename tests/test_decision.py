@@ -66,3 +66,27 @@ def test_ui_constraints_and_chart():
     app.number_input(key='runtime_percent').set_value(0).run()
     assert not app.exception
     assert any('more per modeled year' in w.value for w in app.warning)
+
+
+def test_summary_names_lowest_cost_eligible_option_for_each_term():
+    from streamlit.testing.v1 import AppTest
+
+    options = pd.concat([
+        prices(h='0.12', payment='No Upfront'),
+        prices(h='0', f='876', payment='All Upfront'),
+        prices(years=3, h='0.08', payment='No Upfront'),
+        prices(years=3, h='0', f='1576.80', payment='All Upfront'),
+    ], ignore_index=True)
+    results = calculate_scenario(options, 'c6i.large', D('.8'))
+
+    def app(results, utilization):
+        from src.decision_view import render_decision_support
+        render_decision_support(results, utilization)
+
+    tested = AppTest.from_function(app, args=(results, D('.8'))).run()
+
+    assert not tested.exception
+    assert {message.value for message in tested.success} == {
+        '1-year term: All Upfront has the lowest modeled RI cost among eligible options, saving $525.60 per modeled year versus On-Demand at 80.00% runtime.',
+        '3-year term: All Upfront has the lowest modeled RI cost among eligible options, saving $876.00 per modeled year versus On-Demand at 80.00% runtime.',
+    }
