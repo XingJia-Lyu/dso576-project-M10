@@ -62,6 +62,14 @@ The live app uses the complete processed table for its deliberately narrow scope
 
 Preparation also writes `c6i_filtered_rate_components.parquet`. It is a generated intermediate, gitignored because the app does not read it; the final price table and both reports are committed.
 
+## Download a review summary (O8)
+
+Select an instance and set expected billable runtime. Under **Plan within your constraints**, choose the maximum commitment and upfront budget, then click **Download review summary (CSV)**. The Excel-compatible CSV includes the current controls, AWS version/publication date, configuration, full-precision hourly rates, and every available option for that instance. Dollar amounts and break-even percentages follow the comparison tables. **Eligible under current limits** identifies the current shortlist; excluded options remain visible for context.
+
+The file retains negative savings, break-even values above 100%, and the model assumptions. It is a public-price scenario for one instance-equivalent, not an actual company bill or realized savings. Input changes regenerate the download. No extra dependency or raw-data download is needed.
+
+To run the O8 tests: `uv run python -m pytest tests/test_review_summary.py -q`. See [the O8 handoff](docs/o8-review-summary.md) for evidence and final integration steps.
+
 ## Interpretation
 
 RI charges are payable regardless of runtime. Annualized cost allocates the full commitment across its term; it is not a payment schedule. Upfront charges stay separate. Negative savings mean a modeled cost increase. Break-even can exceed 100% and is never clamped.
