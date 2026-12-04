@@ -1,7 +1,7 @@
 # RI Commitment Explorer - Validation
 
 **Team project:** `XingJia-Lyu/dso576-project-M10`  
-**Integrated:** November 9, 2026<br>
+**Integrated:** December 4, 2026<br>
 **Case personas:** Jordan, Alex, Winnie, Casey, Maya and Priya
 
 RI Commitment Explorer helps a FinOps team examine whether a Standard Reserved Instance (RI) commitment costs less than On-Demand for an engineering-approved Amazon EC2 instance. The intended organizational setting is Riot Games, treated as a hypothetical customer, not an actual partner or validated user. The decision is whether an eligible RI merits further internal review given expected billable runtime, an upfront-payment limit and a maximum acceptable commitment term. Committing too much can create charges for unused resources; committing too little can forgo discounts.
@@ -10,7 +10,7 @@ The app uses a processed AWS public price snapshot for one Linux/shared-tenancy 
 
 **Public team-app link:** [RI Commitment Explorer - official team deployment](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-> **Evidence status:** Six submitted case narratives are integrated below. Twenty-five case screenshots and the prior test-result screenshot are included. Priya's three new captures document the live `c6i.large` input, the one-year/$0 shortlist and the app's model limits. Case observations and access checks are attributed to their contributors; this integration did not authenticate the exact deployed commit. The package review on November 9, 2026 confirmed anonymous access to the public app and opened the 4:11 unlisted demo video without signing in. The most recently supplied test result remains `68 passed, 1 skipped`; the suite was not rerun during this case integration.
+> **Evidence status:** Six submitted case narratives are integrated below. Twenty-five case screenshots and the prior test-result screenshot are included. Priya's three new captures document the live `c6i.large` input, the one-year/$0 shortlist and the app's model limits. Case observations and access checks are attributed to their contributors; this integration did not authenticate the exact deployed commit. The package review on November 9, 2026 confirmed anonymous access to the public app and opened the 4:11 unlisted demo video without signing in. The recorded baseline suite reported `68 passed, 1 skipped`. Subsequent R5 and O8 contribution runs reported `90 passed, 1 skipped` and `82 passed, 1 skipped`, respectively. R4.1 separately reported `71 passed, 1 skipped` and documented deliberate-error checks; none of these are a combined final-build run. O2 payment-detail and O3 terminology changes are documented below, but their post-merge live display has not been captured in this integration. Section 3 reports the independent reconstruction from the matching October original; Section 4 records the test evidence and its scope.
 
 ## 1. Design
 
@@ -32,13 +32,16 @@ The app is worth switching to for a FinOps practitioner who currently copies pub
 | Editable expected billable runtime, 0-100% | Expose how many modeled hours require capacity instead of silently assuming continuous use | The input help distinguishes runtime from CPU utilization; the 80% and 50% checks in Sections 2-3 demonstrate the consequence |
 | Separate one-year and three-year tables | Show each duration's costs without making a longer obligation appear risk-equivalent | AWS's term definitions [R3]; annualization is an accounting comparison, not an equal-risk comparison |
 | Upfront, recurring and effective rates with annualized cost, savings and break-even | Explain payment timing and the full obligation; make a negative saving visible | Independent arithmetic in Section 3 and payment rules [R3] |
+| Contract-year payment details and term total (O2) | Show upfront separately, recurring amounts for each modeled contract year, first-year total cash and total over term | `src/views.py`; uses the existing hourly RI rate and 8,760 modeled hours per year; estimates are not a monthly invoice schedule |
+| Metric explanations (O3) | Clarify the runtime and instance-equivalent assumptions and explain RI/year, savings, break-even, recurring RI/h and effective RI/h where users see them | `src/views.py`; labels explain the existing model and do not change its calculations |
 | Maximum commitment and maximum upfront-payment filters | Remove options outside the user's stated purchase constraints | `src/decision.py`; a one-year/$0 filter retains one option for `c6i.large` |
 | Eligible shortlist and explanation within each term | Identify the lowest modeled cost among eligible RIs while explicitly comparing it with On-Demand | The explanation handles savings, equality and higher cost. It does not rank commitment risk across terms |
 | Runtime sensitivity graph | Show the downside of underusing a commitment and the cost crossover | The RI line stays flat, On-Demand rises with runtime, dots mark attainable break-even points and the dashed line marks the current assumption |
 | Snapshot metadata and visible assumptions | Make provenance, dates and excluded costs available when interpreting results | October snapshot metadata is visible in the case screenshots; archived rates are not a live quote |
-| Compact summary tables and expandable payment details | Keep decision measures readable while retaining detailed rates/status | Supplied live screenshots show the revised metric labels and comparison layout. Some shortlist headings can still truncate on narrow screens; the full metrics are defined below |
+| Compact summary tables and expandable payment details | Keep decision measures readable while retaining detailed rates/status | Existing supplied screenshots show the comparison layout. The O2/O3 explanatory additions still need a post-merge live screenshot; some shortlist headings can truncate on narrow screens |
+| Downloadable review summary | Share the selected scenario, full comparison, eligibility and price provenance with Finance or Procurement | `src/review_summary.py`, `src/decision_view.py`; exported amounts follow the calculated display results and include model limitations |
 
-The first six comparison measures and the original data pipeline were already present in the supplied starting build. Our additions are the constraint filters, shortlist, per-term conditional explanations, runtime sensitivity view and their tests, plus presentation improvements. We do not claim inherited features or inherited tests as newly built work.
+The first six comparison measures and the original data pipeline were already present in the supplied starting build. Our additions are the constraint filters, shortlist, per-term conditional explanations, runtime sensitivity view, downloadable review summary and their tests, plus presentation improvements. We do not claim inherited features or inherited tests as newly built work.
 
 ### 1.3 Alternatives considered and scope deliberately excluded
 
@@ -68,6 +71,20 @@ Official sources consulted November 7, 2026; AWS Pricing Calculator sources [R5-
 - **[R5] AWS:** [What is AWS Pricing Calculator?](https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html). Public workload estimates, transparent calculations, sharing/export features and use of AWS Price List API rates.
 - **[R6] AWS:** [Generating estimates with Pricing Calculator](https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html). Distinguishes the public and in-console calculators and documents historical-usage import, existing commitments, discounts, workload estimates and consolidated-bill estimates.
 
+### 1.5 Downloadable review summary
+
+A FinOps reviewer may need to share a comparison with Finance or Procurement after exploring it in the app. A screenshot alone may omit the inputs, price snapshot or payment details behind a result. The downloadable review summary keeps those details together so another reviewer can understand the scenario and its limits.
+
+After an instance is selected, **Download review summary (CSV)** appears under **Plan within your constraints**, below the maximum-term and upfront-budget controls. The file includes the selected instance and fixed configuration, expected billable runtime, maximum commitment, upfront-payment limit, AWS price-list version and publication date. Each available RI option includes its upfront payment, recurring and effective hourly rates, annualized RI cost, matching On-Demand annual cost, annual savings, break-even runtime and comparison status. An **Eligible under current limits** column distinguishes the shortlist from the complete comparison.
+
+The file contains all available options for the selected instance, including options excluded by the current limits. This lets the reviewer see why an option is outside the shortlist instead of mistaking its absence for unavailable pricing. When no RI meets the limits, the export still records the comparison and marks every option ineligible. Before an instance is selected, no download is offered.
+
+`src/review_summary.py` formats the calculated results already supplied to the view. It reuses the app's eligibility and display rules instead of introducing a second financial calculation. `src/decision_view.py` passes the current results and controls to that formatter and serves the resulting CSV through Streamlit. The formatter does not read raw files, write files or modify its input table.
+
+Dollar results and break-even percentages use the screen's display precision; hourly rates retain their stored precision. Negative savings and break-even values above 100% remain visible. Upfront-budget inputs retain any extra decimal places: an input of $437.999 is not mislabeled as $438.00 while excluding a $438 option. The CSV uses UTF-8 with a byte-order mark for spreadsheet compatibility.
+
+The summary carries the model assumptions with the numbers: one instance-equivalent, 8,760 modeled hours per year, constant public snapshot prices, and expected billable runtime rather than CPU utilization. RI charges remain payable regardless of runtime; annualized cost is not a payment schedule. Actual company usage, private discounts, existing commitments, capital costs and other excluded costs remain outside the model. The exported estimates are not realized company savings.
+
 ## 2. Cases
 
 ### 2.1 Decision coverage and evidence
@@ -76,7 +93,7 @@ Official sources consulted November 7, 2026; AWS Pricing Calculator sources [R5-
 |---|---|---|
 | Jordan — Junxuan Chen | One-year payment method at 80% runtime; $300 versus $460 upfront cap | Three screenshots; constrained comparison holds up; no new request |
 | Alex | c6i.16xlarge runtime risk: 80% versus 50%, one year/$0 upfront | Three screenshots and independent calculation; no new request |
-| Winnie | Compare two engineering-approved sizes under identical constraints | Ten screenshots; cost-only comparison holds up; no new request |
+| Winnie | Compare two engineering-identified candidate sizes under identical constraints | Ten screenshots; cost-only comparison holds up; no new request |
 | Casey | Avoid buying overlapping coverage for an already-covered workload | Three screenshots; CR-02 proposes an explicit coverage checkpoint |
 | Maya — submitted in Kelven's case package | Match commitment length to an 18-month migration | Three screenshots; CR-03 proposes a finite-horizon comparison; formal case |
 | Priya | Decide whether a flexible workload should use the screened Standard RI or investigate a Savings Plan | Three live screenshots and independent calculation; break for the cross-product decision; CR-04 |
@@ -237,7 +254,7 @@ Relative to reading upfront charges alone, the app clarifies feasibility and ful
 
 The existing budget filter, one-year table and per-term summary already support this task; **no new change request is proposed for Jordan's case**. The shortlist and messages already distinguish budget eligibility from modeled annual cost, and the remaining uncertainties require internal financial and workload evidence rather than further arithmetic on the same public rates.
 
-The three screenshots and independent calculation support the selected payment-option comparison. Do not use this app as a total-bill forecast, financing analysis, hardware-sizing tool or ranking of all purchasing strategies. Confirm final deployment availability and export this document to PDF for the individual submission.
+The three screenshots and independent calculation support the selected payment-option comparison. Do not use this app as a total-bill forecast, financing analysis, hardware-sizing tool or ranking of all purchasing strategies.
 
 ### 2.3 Alex
 
@@ -445,16 +462,16 @@ procurement tool for every situation. No additional change request is proposed f
 
 
 
-Winnie is a cloud cost analyst at a hypothetical game studio. Engineering has approved two possible Linux EC2 instance configurations, c6i.2xlarge and c6i.4xlarge, for a planned service, and Winnie must prepare a cost comparison to decide which configuration should be included in the service's initial budget proposal. She uses the RI Commitment Explorer to compare their modeled On-Demand and Reserved Instance costs under the same expected runtime and purchasing constraints. The comparison will support a later discussion with Engineering and Finance, who will make the final infrastructure and purchasing decision; using only the modeled cost could overlook workload fit, performance and existing commitments.
+Winnie is a cloud cost analyst at a hypothetical game studio. Engineering has identified two possible Linux EC2 instance configurations, c6i.2xlarge and c6i.4xlarge, for a planned service, and Winnie must prepare a cost comparison to decide which configuration should be included in the service's initial budget proposal. In this hypothetical case, the planned service processes online-game telemetry: the smaller size may meet its expected baseline demand, while the larger size would provide additional capacity for demand spikes. These are scenario assumptions, not performance-test results; Engineering must verify that both configurations meet the actual service requirements. She uses the RI Commitment Explorer to compare their modeled On-Demand and Reserved Instance costs under the same expected runtime and purchasing constraints. The comparison will support a later discussion with Engineering and Finance, who will make the final infrastructure and purchasing decision; using only the modeled cost could overlook workload fit, performance and existing commitments.
 
 #### 2. Their real situation and alternatives
 
 
 
 
-Winnie currently prepares an initial budget comparison for a planned service by comparing two engineering-approved Linux EC2 configurations, c6i.2xlarge and c6i.4xlarge, under the same runtime and purchasing assumptions. Her goal is to give Engineering and Finance a clear comparison of the modeled On-Demand and Reserved Instance costs before they discuss the final infrastructure and purchasing plan. AWS explains that Reserved Instances can have one-year or three-year terms and No Upfront, Partial Upfront or All Upfront payment options, so Winnie needs to compare the total modeled cost and payment structure rather than looking only at one hourly rate [1]. 
+Winnie currently prepares an initial budget comparison for a planned service by comparing two engineering-identified Linux EC2 candidate configurations, c6i.2xlarge and c6i.4xlarge, under the same runtime and purchasing assumptions. Her goal is to give Engineering and Finance a clear comparison of the modeled On-Demand and Reserved Instance costs before they discuss the final infrastructure and purchasing plan. AWS explains that Reserved Instances can have one-year or three-year terms and No Upfront, Partial Upfront or All Upfront payment options, so Winnie needs to compare the total modeled cost and payment structure rather than looking only at one hourly rate [1].
 
-Winnie’s alternatives are to reproduce the comparison in a spreadsheet using the published rates, consult AWS Cost Explorer for account-specific reservation recommendations, and ask Engineering to confirm that both configurations meet the service’s performance and capacity requirements. Cost Explorer can provide useful historical usage evidence, but AWS states that its reservation recommendations are based on past On-Demand usage and assume that past usage represents future usage; they do not replace Winnie’s comparison of the two approved configurations or the company’s own future-demand assessment [2]. 
+Winnie’s alternatives are to reproduce the comparison in a spreadsheet using the published rates, consult AWS Cost Explorer for account-specific reservation recommendations, and ask Engineering to confirm that both configurations meet the service’s performance and capacity requirements. Cost Explorer can provide useful historical usage evidence, but AWS states that its reservation recommendations are based on past On-Demand usage and assume that past usage represents future usage; they do not replace Winnie’s comparison of the two candidate configurations or the company’s own future-demand assessment [2].
 **Sources:**
 
 1. **Title:** [Reserved Instances for Amazon EC2 overview](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html)  
@@ -502,7 +519,9 @@ For c6i.4xlarge, the same 80% runtime and one-instance assumption produce an On-
 
 
 **Does the number measure what this person cares about?** 
-The numbers measure the modeled cost difference between two engineering-approved instance configurations under the same assumptions: 80% expected billable runtime, one instance-equivalent, a one-year maximum commitment and no upfront payment. For c6i.2xlarge, the app shows an On-Demand baseline of $2,382.72 per modeled year and a one-year No Upfront RI cost of $1,970.21, producing $412.51 in modeled annual savings. For c6i.4xlarge, it shows an On-Demand baseline of $4,765.44 and a one-year No Upfront RI cost of $3,940.42, producing $825.02 in modeled annual savings.
+The numbers measure the modeled cost difference between two engineering-identified candidate instance configurations under the same assumptions: 80% expected billable runtime, one instance-equivalent, a one-year maximum commitment and no upfront payment. For c6i.2xlarge, the app shows an On-Demand baseline of $2,382.72 per modeled year and a one-year No Upfront RI cost of $1,970.21, producing $412.51 in modeled annual savings. For c6i.4xlarge, it shows an On-Demand baseline of $4,765.44 and a one-year No Upfront RI cost of $3,940.42, producing $825.02 in modeled annual savings.
+
+At the assumed 80% runtime, both configurations have approximately the same modeled savings rate of 17.31% against On-Demand: $412.51 / $2,382.72 for c6i.2xlarge and $825.02 / $4,765.44 for c6i.4xlarge. Under these inputs, the larger instance’s modeled On-Demand and RI costs are twice the smaller instance’s. The one-year No Upfront RI costs $1,970.21 more per year for c6i.4xlarge ($3,940.42 versus $1,970.21). Winnie and Engineering should therefore assess whether the service needs the larger size’s additional capacity, such as headroom for demand spikes, and whether that need justifies the extra modeled annual commitment.
 
 These numbers answer Winnie’s narrow question about the public-price cost difference between the two configurations. They do not answer which configuration has better performance, capacity or workload fit. The annual savings are also modeled savings rather than observed company savings. The app’s runtime chart shows a break-even point of 66.15% for the one-year No Upfront option; this is a cost threshold, not a probability or a performance target.
 
@@ -561,9 +580,9 @@ Break-even=66.15%
 
 
 **Verdict: prove for Winnie's narrow cost-comparison task.** 
-Winnie is better off using the RI Commitment Explorer as the first step in her budget proposal because it gives her a consistent, visible comparison of the two engineering-approved configurations under identical assumptions. The app shows that `c6i.2xlarge` has a modeled On-Demand baseline of `$2,382.72` and a one-year No Upfront RI cost of `$1,970.21`, while `c6i.4xlarge` has a modeled On-Demand baseline of `$4,765.44` and a one-year No Upfront RI cost of `$3,940.42`. The independent arithmetic check reproduces the displayed savings of `$412.51` and `$825.02`, and the screenshots show the same runtime, commitment limit and upfront limit for both configurations.
+Winnie is better off using the RI Commitment Explorer as the first step in her budget proposal because it gives her a consistent, visible comparison of the two candidate configurations under identical assumptions. The app shows that `c6i.2xlarge` has a modeled On-Demand baseline of `$2,382.72` and a one-year No Upfront RI cost of `$1,970.21`, while `c6i.4xlarge` has a modeled On-Demand baseline of `$4,765.44` and a one-year No Upfront RI cost of `$3,940.42`. The independent arithmetic check reproduces the displayed savings of `$412.51` and `$825.02`, and the screenshots show the same runtime, commitment limit and upfront limit for both configurations.
 
-The app is more useful for this first comparison than a spreadsheet because the selected inputs, source snapshot, full payment tables, constraints, break-even value and runtime chart appear together in one reproducible workflow. A spreadsheet could reproduce the arithmetic, but Winnie would need to build and maintain the formulas herself. AWS Cost Explorer can add account-specific historical usage and reservation recommendations, while Engineering can verify performance and capacity; neither alternative directly provides the same focused comparison of these two hypothetical approved configurations under the chosen assumptions. The app therefore belongs at the beginning of the workflow, alongside those alternatives, rather than replacing them.
+The app is more useful for this first comparison than a spreadsheet because the selected inputs, source snapshot, full payment tables, constraints, break-even value and runtime chart appear together in one reproducible workflow. A spreadsheet could reproduce the arithmetic, but Winnie would need to build and maintain the formulas herself. AWS Cost Explorer can add account-specific historical usage and reservation recommendations, while Engineering can verify performance and capacity; neither alternative directly provides the same focused comparison of these two hypothetical candidate configurations under the chosen assumptions. The app therefore belongs at the beginning of the workflow, alongside those alternatives, rather than replacing them.
 
 Winnie must not use the app as a hardware-sizing tool, a performance test, a forecast of the studio's actual bill, or a final purchase recommendation. The `80%` runtime is an editable planning assumption, the prices are public snapshot values, and the app does not include existing commitments, negotiated prices, credits, future demand or technical requirements. The result supports the budget discussion by showing the modeled cost difference; Engineering and Finance must still decide whether either configuration is suitable and what the company should ultimately purchase.
 
@@ -585,6 +604,8 @@ This is a hypothetical decision case grounded in AWS billing rules and an observ
 #### 2. Their real situation and alternatives
 
 Assume one Linux, shared-tenancy c6i.large in us-east-1 runs for the next 8,760 hours. A matching All Upfront RI, paid before this decision, already covers that entire horizon. No other eligible workload can use another reservation; neither alternative includes resale, exchange or reassignment. New purchases may commit for at most one year and require $0 upfront.
+
+The assumption that no other eligible workload can use another reservation also includes other eligible C6i sizes in us-east-1, not only c6i.large. Under AWS’s applicable size-flexibility conditions, a regional Linux RI can apply its discount across sizes in the same instance family; for example, one eligible c6i.4xlarge RI can cover two c6i.2xlarge instance-equivalents. If another eligible workload could use the discount, Casey would need to recalculate the incremental value before declining the purchase. See [AWS instance size flexibility](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/apply_ri.html).
 
 AWS explains that RIs provide billing discounts for matching usage. All Upfront requires payment at the start; No Upfront requires hourly payments throughout the commitment, regardless of use [1]. Discounts apply automatically to eligible running instances [2]. These rules make prior coverage essential to this decision.
 
@@ -845,7 +866,7 @@ The sources above were accessed November 8, 2026. The committed reproduction com
 python3 cases/case-priya-savings-plans-vs-ri/verify_priya.py
 ```
 
-## 3. Numbers
+## 3. Results
 
 ### 3.1 Definitions: exactly what each number means
 
@@ -857,7 +878,10 @@ Let `H = 8,760` modeled hours/year, `Y` be 1 or 3 years, `u` be a finite runtime
 | Matching On-Demand rate | `p`, USD per billable hour | Matching product configuration and snapshot; positive finite rate |
 | Upfront payment | `F`, USD at the start | Separate from recurring charges; budget eligibility is inclusive (`F <= budget`) |
 | Recurring RI rate | `h`, USD per commitment hour | Charged across the full modeled term regardless of runtime |
-| Total RI commitment | `C = F + h × H × Y`, USD | Must include upfront plus all commitment hours; derived check, not a claim that the app displays a total-payment schedule |
+| Total RI commitment / Total over term | `C = F + h × H × Y`, USD | Includes upfront once plus all recurring commitment hours; displayed as the O2 term total |
+| Year 1 recurring amount | `h × H`, USD | Uses 8,760 modeled hours; excludes upfront |
+| Year 1 total cash | `F + h × H`, USD | Adds the upfront amount to Year 1 recurring; modeled first-year total, not a monthly invoice |
+| Year 2 or 3 recurring amount | `h × H`, USD per modeled contract year | Uses 8,760 modeled hours per year; excludes upfront; displays `—` for years outside the selected term |
 | Effective RI hourly rate | `C / (H × Y)`, USD per commitment hour | Includes allocated upfront payment; not cost divided by hours actually used |
 | Annualized RI cost | `A = C / Y`, USD per modeled year | Straight-line allocation over the term, not an annual cash-payment schedule |
 | On-Demand annual cost | `O = p × H × u`, USD per modeled year | Scales with required billable hours |
@@ -868,7 +892,7 @@ Let `H = 8,760` modeled hours/year, `Y` be 1 or 3 years, `u` be a finite runtime
 
 `src/scenario.py` calculates financial measures with Decimal precision 28. `src/views.py` formats display values. The stored effective rate is display-only and does not drive the main scenario calculations; source correctness of that stored field must therefore be assessed separately. Showing a value with fewer decimals is presentation, not evidence that the original rate changed.
 
-### 3.2 Original-file provenance and record inspection (R5)
+### 3.2 Original-file provenance and record inspection
 
 The independent reference now reads the full **matching October source**, rather than corroborating October screenshots with September rates. The earlier September scan is historical evidence only. No manually copied rate or displayed annual total is an input to the new check.
 
@@ -882,7 +906,7 @@ The independent reference now reads the full **matching October source**, rather
 
 The scope is Compute Instance; `us-east-1`; Linux; Shared; Used capacity; pre-installed S/W `NA`; No License required; OnDemand market; non-bare-metal `c6i.*`; On-Demand or Standard RI only. Hrs components require range 0 to Inf; upfront Quantity components have blank ranges. Ambiguous, missing or unsupported in-scope components stop the independent check.
 
-**Inspection behind the opening comparison.** The app opens with no instance selected, so its first comparison requires a selection. For the recorded `c6i.large`, 80% walkthrough (Jordan and the reference captures), all source records use product SKU `G34GXEYC28NK97K3`. The matching original rows are:
+**Inspection behind the opening comparison.** The app opens with no instance selected, so its first comparison requires a selection. For the recorded `c6i.large`, 80% walkthrough, all source records use product SKU `G34GXEYC28NK97K3`. The matching original rows are:
 
 | Term / payment | OfferTermCode | Unit | Original PricePerUnit (USD) |
 |---|---|---|---|
@@ -937,7 +961,7 @@ PASS
 | Displayed tables and per-term lowest eligible cost | 648 local states: each type at 0/50/80/100%, maximum term 1 or 3, and all declared upfront boundaries explicitly set | Exact displayed dollar strings/status, shortlist keys, cheapest payment options and conditional message amounts |
 | Actual serialized chart | Those same 648 states, including line grids, threshold dots and entered-runtime markers | Check actual emitted datasets and x/y fields, not merely that a chart exists |
 
-**Readable side-by-side examples.** These displayed values are local AppTest observations collected from the actual app, with expectations independently derived from the October source. Archived live captures below provide separate visual context; they do not authenticate the current live commit.
+**Readable side-by-side examples.** These displayed values are local AppTest observations collected from the actual app, with expectations independently derived from the October source. The comparison was performed locally against the recorded app version; it does not authenticate the current live deployment.
 
 | Selection | Independent source result | Captured app result |
 |---|---|---|
@@ -966,7 +990,7 @@ It does **not** prove every browser interaction, the live deployment's identity,
 
 ### 3.5 Cross-case arithmetic and evidence limits
 
-The following standalone scalar check was executed during integration without importing application code. Alex and Casey use the full-precision rates stated in their submitted cases. Winnie's reconciliation starts from displayed annual RI totals, so it checks subtraction and the displayed threshold rather than independently validating RI annualization or source rates.
+The following standalone scalar check was executed during integration without importing application code. Alex and Casey use the full-precision rates stated in their submitted cases. Winnie's historical scalar reconciliation starts from displayed annual RI totals, so that particular check establishes subtraction rather than source-rate correctness. The separate original-file reconstruction in Sections 3.2–3.4 now verifies all 54 options, including both instance sizes in Winnie's case, directly against the matching October source.
 
 ```python
 from decimal import Decimal as D
@@ -1004,9 +1028,20 @@ The earlier c6i.large runtime captures support Section 3's reference calculation
 ![Archived c6i.large 50% configuration and costs](screenshots/reference/alex-05-baseline-50.png)
 ![Archived c6i.large 50% constrained comparison](screenshots/reference/alex-06-constraints-50.png)
 
-## 4. Tests
+### 3.6 O2 payment detail and O3 terminology clarifications
 
-### 4.1 Observed execution result
+**O2 — cash amounts by contract year.** The payment-details expander adds columns for upfront at purchase, Year 1 recurring, Year 1 total cash, Year 2 recurring, Year 3 recurring, and total over the selected term. The recurring amount for each modeled contract year is `RI hourly rate × 8,760`; Year 1 total cash is `upfront + Year 1 recurring`; total over term is `upfront + RI hourly rate × 8,760 × term years`. One-year options show dashes for Years 2 and 3. Upfront is included once in each total. The main comparison table and its annualized cost, savings, break-even and chart calculations are unchanged.
+
+These are model estimates using 8,760 hours for each contract year. They help Finance distinguish first-year cash from the recurring modeled amount and the full-term obligation; they do not specify calendar billing dates, monthly invoice amounts, taxes, or company-specific charges. The code is in `src/views.py`. The O2 branch implementation is awaiting integration into the final build and a post-merge live screenshot; this document does not claim that the public deployment shows it yet.
+
+**O3 — metric explanations.** The contribution adds clarifications while keeping the existing metric labels. Help text explains that expected billable runtime is an assumption about the share of modeled hours needed, not CPU utilization, and that one instance-equivalent means one instance of the selected type. Captions below the comparison tables explain RI/year as annualized cost rather than a payment schedule, Savings/year relative to On-Demand at the selected runtime (including the meaning of negative savings), and Break-even (%) as the runtime where modeled costs are equal. Captions below the payment-detail tables distinguish recurring RI/h, which excludes upfront and remains due while idle, from effective RI/h, which spreads upfront across contract hours for comparing payment options. Effective RI/h is not the hourly bill or the savings versus On-Demand.
+
+The O3 clarifications change no formulas or result values. The code change is in `src/views.py`; final-build rendering and a live screenshot remain to be checked after integration. The definitions in Section 3.1 state the calculation rules independently of whether the explanatory text is visible in the deployed app.
+
+
+## 4. Tests and hardening
+
+### 4.1 Baseline execution result
 
 The contributor supplied a terminal screenshot from macOS with Python 3.13.9 and pytest 9.1.1, running in the enhanced project directory after applying the chart-test fix. The command was:
 
@@ -1014,7 +1049,7 @@ The contributor supplied a terminal screenshot from macOS with Python 3.13.9 and
 uv run python -m pytest -rs
 ```
 
-The historical MVP contributor result was:
+The historical MVP baseline result was:
 
 ```text
 collected 69 items
@@ -1027,18 +1062,6 @@ This is an observed contributor-run result for that local checkout, not a claim 
 
 ![Contributor test run: 68 passed, one skipped, with skip reason](screenshots/reference/tests-68-passed.png)
 
-**R5 verification run (November 27, 2026):** The checked-out team environment (Python 3.14.7, frozen uv dependencies) was also run directly with `uv run --frozen --no-sync python -m pytest -rs -q`:
-
-```text
-........................................................................ [ 79%]
-s..................                                                      [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/test_preparation_integration.py:14: Full raw snapshot is optional for runtime-only checkout
-90 passed, 1 skipped in 2.34s
-```
-
-This includes 22 new verifier test cases in `tests/test_original_price_audit.py`. They use invented, hand-checkable original-format rows and deliberately wrong observations to ensure the checker detects discrepancies. The independent full October original-file run in Section 3 is additional real-data evidence, not one of these small-fixture tests. An initial cold baseline hit the existing three-second Streamlit AppTest timeout (`1 failed, 67 passed, 1 skipped in 37.09s`); no existing test was edited. The subsequent full suite passed as reported. The skipped test and filename condition remain disclosed below.
-
 ### 4.2 Properties protected by the suite
 
 | Area and file | What the tests check | Why it matters |
@@ -1048,22 +1071,130 @@ This includes 22 new verifier test cases in `tests/test_original_price_audit.py`
 | Preparation resilience, `tests/test_data.py` | Source precedence and refresh rules; failed preparation preserves prior published outputs and records failure | Prevents a bad source or failed refresh from silently destroying the usable snapshot |
 | View and app interaction, `tests/test_interface.py` | Formatting, source labels, invalid/empty handoffs, controls, cached data refresh, real processed snapshot walkthrough and error state | Checks that displayed figures and interactions reflect the chosen scenario rather than only testing formulas in isolation |
 | Additional uploaded tests, `tests/test_my_additions.py` | Selected instance isolation, unchanged input data, and expected runtime/cost relationships across the processed snapshot | Guards against contamination between instance choices and verifies general relationships on actual runtime data |
-| New decision support, `tests/test_decision.py` | Inclusive budget boundaries, term filtering, no eligible RI, invalid budgets, independent sensitivity reference and chart-data agreement, plus UI constraint/chart interactions | Protects the new decision filters and the user's path from settings to results |
-| R5 independent verifier, `tests/test_original_price_audit.py` | Original component pairing, explicit malformed-source failures, wrong numeric/status/version/key observations, incomplete coverage, and altered chart or decision outputs; no app imports in the reference | Ensures the standalone checker can reject incorrect evidence rather than merely echo app values |
+| New decision support, `tests/test_decision.py` | Inclusive budget boundaries, term filtering, no eligible RI, invalid budgets, independent sensitivity reference and chart-data agreement, UI constraint/chart interactions, and exact one-/three-year lowest-cost summary labels with multiple eligible options | Protects the new decision filters and ensures a displayed summary names the lowest-cost eligible option for each term |
+| R4.1 main-result regression tests, `tests/test_data.py`, `tests/test_decision.py`, `tests/test_interface.py` | Paired price components and effective rate; displayed runtime, rate and comparison values; green summary labels for both terms | Demonstrates that selected deliberately wrong main results are caught by assertions |
+| Independent original-source verifier, `tests/test_original_price_audit.py` | Hand-checkable original-format fixtures, malformed sources, incorrect observations, incomplete coverage and altered chart/decision outputs | Checks that independent source reconciliation detects specified errors instead of echoing app values |
+| Downloaded review summary, `tests/test_review_summary.py` | Exact scenario metadata, eligibility, formatting, invalid handoffs, input immutability and actual served CSV agreement with displayed tables | Protects the portable review record from stale or misleading inputs and amounts |
 | Optional full-source integration, `tests/test_preparation_integration.py` | Independent raw-scope reconciliation, RI component counts and agreement with the committed processed table | Would test source-to-handoff preparation on the full raw snapshot; not executed in the reported checkout |
 
 These properties have practical limits. Automated assertions cover specified fixtures and paths; they do not prove the absence of every defect. An internal chart-element check establishes that the app emits a chart in the tested environment, not that every browser renders it legibly. The supplied online screenshots provide a separate visual check for the displayed case states.
 
 ### 4.3 What was added beyond the starting build
 
-The new `tests/test_decision.py` contributes **seven executed test cases**: one budget/term-boundary case; one no-eligible-RI case; three parameterized invalid-budget cases; one sensitivity/reference case; and one UI interaction case. These target the new filters and sensitivity chart rather than repeat only the inherited financial fixtures. The UI test selects `c6i.large`, verifies a chart exists, applies a one-year/$0 budget, checks the shortlist, and changes runtime to zero to check the higher-cost warning. Existing interface expectations were adjusted for the additional shortlist table.
+The earlier decision-support tests comprise **seven executed cases**: one budget/term-boundary case; one no-eligible-RI case; three parameterized invalid-budget cases; one sensitivity/reference case; and one UI interaction case. The R4.1 contribution adds an eighth decision test, `test_summary_names_lowest_cost_eligible_option_for_each_term`, which asserts the exact lowest-cost choice and savings in both term summaries. The earlier seven tests target the new filters and sensitivity chart rather than repeat only the inherited financial fixtures. The R4.1 summary test additionally checks the displayed minimum-cost option for both terms. The UI test selects `c6i.large`, verifies a chart exists, applies a one-year/$0 budget, checks the shortlist, and changes runtime to zero to check the higher-cost warning. Existing interface expectations were adjusted for the additional shortlist table.
 
 The reference case checks the synthetic rates p=$0.20/hour and h=$0.12/hour, so RI annual cost is $1,051.20 and On-Demand at 80% is $1,401.60; it also checks equality at 60% runtime. These are synthetic test fixtures, not the AWS rates in any case. The sensitivity table contains 101 runtime points per eligible option and its values at the entered runtime must agree with the scenario table. The budget test checks exact inclusion at the boundary and exclusion immediately below it, which can change which purchase is feasible.
 
-`test_my_additions.py` was already present in the uploaded project archive. Without additional team history, this validation does not attribute it to the current enhancement work or assume it was absent from the professor's starting build. The team should establish authorship/history before claiming that file as a separate student contribution.
+`test_my_additions.py` was already present in the uploaded project archive. Without additional team history, this validation does not attribute it to the current enhancement work or assume it was absent from the professor's starting build.
 
-### 4.4 Remaining verification boundaries
+### 4.4 Independent-source verification tests
 
-The skipped full-source test is a real gap in the reported run, not a passed test. It expects `data/raw/ec2_us-east-1.csv`; without that file it intentionally skips. That legacy test remains skipped in this run. The separate R5 original-file audit in Section 3 now reconstructs all 54 options from the matching October file and compares all published price inputs and main scenario outputs; the old September corroboration is not used as its source. This distinction does not relabel the skipped test as passed.
+`tests/test_original_price_audit.py` adds 22 executed test cases for the independent reference and its comparison logic. Small synthetic source files provide answers that can be checked without running the app. For example, an On-Demand rate of $0.20/hour and a No Upfront RI rate of $0.12/hour imply $1,051.20 annual RI cost. At 80% runtime, On-Demand costs $1,401.60, savings are $350.40, and break-even runtime is exactly 60%. The test checks these answers using exact rational arithmetic.
 
-Six case narratives are integrated. Alex's three case screenshots are included; the originally referenced verification JSON was not supplied. Casey/Maya referenced calculation scripts and evidence logs were not supplied. Their stated arithmetic is reproducible in Section 3.5, but that does not validate the absent files. Priya's three live-app screenshots and independent check are supplied in the repository. Anonymous access to the public app and unlisted video was checked again on November 9, 2026, but this integration does not authenticate the exact deployed commit. Confirm case authorship and scenario ownership before submission. No actual Riot user research, measured user benefit, full-cost coverage or optimization across all AWS products is claimed.
+Other tests deliberately corrupt observed prices, effective rates, savings, status, source version and option membership. They verify that wrong, missing or duplicated observations produce mismatches. Malformed original records are also tested: duplicate or missing components, unsupported ranges, non-finite prices and a zero On-Demand baseline must fail explicitly. Partial observation coverage cannot pass as a full-scope check. An import inspection checks that the independent reference does not import application code.
+
+Additional fixtures deliberately change chart-line costs, break-even dots, the entered-runtime marker, shortlist membership, the selected cheapest payment option and its displayed amount. The verifier must reject each altered observation. These tests demonstrate detection of specified errors in recorded results; they are not a claim that every possible bug in the application has been mutation-tested.
+
+The recorded complete-suite output for the R5 contribution is preserved in `checks/r5-results/pytest-final.txt`:
+
+```text
+SKIPPED [1] tests/test_preparation_integration.py:14:
+Full raw snapshot is optional for runtime-only checkout
+90 passed, 1 skipped in 2.34s
+```
+
+The optional integration test expects `data/raw/ec2_us-east-1.csv`. Its skip is not counted as a passed source-reconciliation test. The separate R5 checker explicitly reads the full matching versioned October original and reports the source comparison described in Section 3.
+
+### 4.5 Download-summary tests
+
+`tests/test_review_summary.py` adds 14 executed test cases. They cover known synthetic amounts, inclusive upfront-budget boundaries, sub-cent budget inputs, eligibility flags, no eligible option, negative savings, break-even above 100%, invalid runtime, missing fields, mixed versions, duplicate options and input-table immutability. Actual prepared-price tests export all 54 options across their respective instances at 0% and 100% runtime.
+
+The Streamlit AppTest exercises the download through the app. It inspects the actual media-storage bytes referenced by the download-button URL and compares the exported values with the displayed tables. The test changes `c6i.16xlarge` from 80% to 50% runtime, applies a one-year/$0 limit, and switches to `c6i.large`. It checks that the filename, inputs, snapshot, eligibility and values follow the current selection rather than retaining the previous state.
+
+For the one-year No Upfront `c6i.16xlarge` option, the exported savings agree with the display: $3,300.07 at 80% runtime and -$3,848.09 at 50%, with a 66.15% break-even runtime. The actual locally served example file is retained at `docs/o8-summary-example.csv`.
+
+The executed O8 test results on December 3, 2026 were:
+
+```text
+O8 tests: 14 passed in 1.48s
+Full suite: 82 passed, 1 skipped in 2.65s
+```
+
+The R5 and O8 complete-suite counts above describe separate contribution checkouts with overlapping baseline tests, rather than a single combined final-build run. The O8 skip is the same optional unversioned-source test; no additional skip was introduced.
+
+### 4.6 Observed defect and regression protection
+
+During development, a regression test exposed the exported upfront-budget input being rounded from 437.999 to 438.00. That could misrepresent why an option with a $438 upfront payment was excluded. The formatter was corrected to preserve the exact input, and the unchanged regression test passed. Computed dollar results continue to follow the UI's two-decimal formatting.
+
+The export validates its handoff before creating a file. Empty, incomplete, mixed-version or duplicate comparison results produce a clear error rather than a misleading summary. The tests also confirm that a no-eligible-option scenario remains exportable and that generating a download leaves the original comparison table unchanged.
+
+### 4.7 R4.1 regression evidence and O2/O3 verification boundary
+
+**R4.1 — main-result test protection.** The contribution adds `test_pairing_preserves_price_components_and_effective_rate` in `tests/test_data.py`, `test_summary_names_lowest_cost_eligible_option_for_each_term` in `tests/test_decision.py`, and `test_view_displays_expected_main_results` in `tests/test_interface.py`. The summary test supplies two eligible options with different costs for each term and checks the exact All Upfront label and expected savings. The additional tests check the paired On-Demand/RI/upfront/effective-rate components and the displayed runtime, rate, annualized cost, savings, break-even and status. Existing financial fixtures continue to check the calculation definitions.
+
+On the correct implementation, the focused summary test reported `1 passed`:
+
+```text
+env UV_CACHE_DIR=/private/tmp/uv-cache-dso576-project-M10 uv run python -m pytest -p no:cacheprovider -q tests/test_decision.py::test_summary_names_lowest_cost_eligible_option_for_each_term
+1 passed
+```
+
+To reproduce the original selection defect, `.min()` was temporarily changed to `.max()` and then restored. The focused test failed as intended:
+
+```text
+uv run python -m pytest -p no:cacheprovider -q tests/test_decision.py::test_summary_names_lowest_cost_eligible_option_for_each_term
+1 failed in 4.06s
+```
+
+Both summaries named No Upfront, with savings of $350.40 for one year and $700.80 for three years; the assertions expected All Upfront, with $525.60 and $876.00. This demonstrates detection of the specific wrong-option error when multiple eligible options exist.
+
+Additional deliberate mutations were each detected and restored:
+
+| Injected error | Assertion observed |
+|---|---|
+| Effective RI hourly rate `+0.01` | Expected `0.06`, received `0.07` |
+| Annualized RI cost `+1` | Expected `525.60`, received `526.60` |
+| On-Demand annual cost `+1` | Expected `1401.60`, received `1402.600` |
+| Annual savings `+1` | Expected `876`, received `877.000` |
+| Break-even runtime `+0.01` | Expected `0.30`, received `0.31` |
+| Change positive-savings comparison from `>` to `>=` | Zero-savings case expected `Break-even`, received `RI lower modeled cost` |
+| Default expected runtime `80` to `81` | Expected `80`, received `81` |
+| Matched On-Demand rate `+0.01` | Expected `0.20`, received `0.21` |
+| Matched recurring RI rate `+0.01` | Expected `0.12`, received `0.13` |
+| Upfront component incorrectly set to zero | Expected `876`, received `0` |
+
+After restoring the deliberate changes, the contribution checkout ran:
+
+```text
+env UV_CACHE_DIR=/private/tmp/uv-cache-dso576-project-M10 uv run python -m pytest -p no:cacheprovider -rs
+71 passed, 1 skipped in 3.39s
+SKIPPED [1] tests/test_preparation_integration.py:14: Full raw snapshot is optional for runtime-only checkout
+```
+
+The skipped test requires the optional full raw snapshot. This is a separate recorded contribution run, not a combined run of the final integrated build. The code and tests are in their respective R4 pull-request branch; the consolidated final validation PDF should be exported only after all contributions are merged and the combined version is checked.
+
+**O2/O3 verification boundary.** O2 adds a payment table and O3 explains the displayed metrics in `src/views.py`. The two changes leave the financial formulas unchanged. Sections 1.2 and 3.1 document the outputs. The combined local test result is in Section 4.9. The public deployment's exact revision and post-deployment payment-table screenshots were not verified in this run.
+
+### 4.8 Remaining verification boundaries
+
+The legacy optional full-source integration test remains skipped because it expects `data/raw/ec2_us-east-1.csv`; this skip is not a passed test. Separately, the R5 audit reconstructs every current option directly from the matching versioned October original and compares the complete option set, prices and declared main-result matrix with app observations. The earlier September corroboration is historical evidence and is not the source for that reconciliation.
+
+Six case narratives are integrated. Alex's three case screenshots are included; the originally referenced verification JSON was not supplied. Casey/Maya referenced calculation scripts and evidence logs were not supplied. Their stated arithmetic is reproducible in Section 3.5, but that does not validate the absent files. Priya's three live-app screenshots and independent check are supplied in the repository. Anonymous access to the public app and unlisted video was checked again on November 9, 2026, but this integration does not authenticate the exact deployed commit. No actual Riot user research, measured user benefit, full-cost coverage or optimization across all AWS products is claimed.
+
+The original-source checker and its reports establish the declared local price and result comparisons. The download AppTest establishes agreement between the locally served CSV and the locally displayed comparison. Neither establishes the identity of the deployed public version or verifies every browser's rendering. The current download represents the annualized comparison model; additional main results require corresponding export fields and checks.
+
+These tests do not establish actual workload demand, company discounts, available commitment coverage or realized savings. They protect the stated public-price model and specific user interactions.
+
+### 4.9 R7.1 Hardening checks on December 4, 2026
+
+**(a) Heavy everyday use.** In a fresh Chrome session on the public link, we ran eight cycles alternating c6i.large and c6i.xlarge, one- and three-year maximum terms, upfront caps of $0, $200, $400 and $1,000, and runtime of 80%, 60%, 0% and 100%. One sequence changed the machine first and runtime last. The other changed runtime first and the machine last. The comparison and planning section remained available, the runtime tile and machine heading followed the inputs, and the displayed cap matched the entered amount in all eight public cycles. On the combined local build, changing the term and then the machine reset a custom $200 or $1,000 cap to $0 in four cycles. This could remove affordable options from the shortlist. We retained the user's actual custom amount in session state and restored it on machine changes. On a fresh local server all eight cycles retained the expected cap. The browser check is reproducible with `checks/r7_browser.py` and the dashboard URL.
+
+**(b) Unusual selections.** With c6i.large at 80%, the public app displayed an annual On-Demand baseline of $595.68. Typing 101% left that table visible before Enter. The local build incorporates O4: the validation message appeared immediately and the comparison disappeared. Entering 60% and pressing Enter restored the table at $446.76. The original O4 browser test also verified 101% to 100% and −1% to 0%, including the pending edit before Enter. Zero and 100 are valid endpoints. The public build still exhibited the stale-table issue when checked on December 4.
+
+**(c) Tiny groups.** Setting a one-year maximum and a zero upfront budget leaves one eligible reserved option, No Upfront. The review-summary test checks that exactly one option is marked eligible. That row represents one published contract price. Its rank describes the available contracts under the selected limits. There is no sample of customers, reliability percentage or estimate of realized savings behind the rank. A minimum sample-size threshold would hide a valid contract.
+
+**(d) Data problems.** We loaded the shipped price table and checked the machine, term and payment keys. All nine machines had six options, yielding 54 unique combinations with zero duplicate keys. A peer reviewer reported that a deliberately altered, finite effective-hourly value could pass loader validation. We recomputed all 54 shipped values from the upfront charge, hourly charge and term hours. All matched. A future edited table still needs that independent check. The source audit in Section 3 already records 393,649 original rows and 329,862 matching comparisons. The focused data, original-source-checker and review-summary tests passed (73 tests).
+
+The AWS overview identifies several ways to produce plausible but wrong prices. The reader skips the five metadata lines and preserves the literal `NA` software flag. The filters use the region code and fix the operating system, tenancy, capacity, licensing and market scope. Lease and payment spelling variants are normalized. Hourly range limits retain the literal `Inf`. The preparation code uses SKU and offer-term code to associate hourly and upfront components, retains legitimate zero charges and rejects malformed or duplicate components. We use the pinned us-east-1 snapshot (version 20261015191316). It describes published prices at one point in time. Actual invoices, private discounts and future changes require other evidence.
+
+**(e) Consistency.** For c6i.large, 8,760 hours × 80% × $0.085 per hour gives $595.68 per modeled year. At 60% it gives $446.76. The public and local browser sessions displayed both values. The README gives the same worked example, and Jordan's case in Section 2 gives the same 80% figure. The combined local suite passed 109 tests with one optional full-source integration test skipped because the raw CSV was absent. The final demo recording was unavailable for this comparison. Consistency with that recording and deployment of the local fixes remain unverified.

@@ -4,6 +4,8 @@ RI Commitment Explorer is for FinOps, Engineering, Finance and Procurement teams
 
 This single-page Streamlit tool compares On-Demand with one-year and three-year Standard Reserved Instances for one Linux C6i instance-equivalent in `us-east-1`. Select an engineering-approved instance type, then change expected billable runtime. Runtime is an editable assumption about hours needed, not CPU utilization.
 
+For example, the October 15, 2026 snapshot lists c6i.large On-Demand at $0.085 per hour. At 80% billable runtime the annual baseline is $595.68 (8,760 × 0.80 × $0.085). At 60% it is $446.76.
+
 ## Live app and demo video
 
 - [Open the live app](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
