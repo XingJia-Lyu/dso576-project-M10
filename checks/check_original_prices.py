@@ -433,7 +433,7 @@ def main(argv=None):
                       option_count=len(source["options"]),
                       limitations=["101 integer runtimes, not all real-valued inputs",
                                    "Declared budget boundaries and UI states, not every interaction",
-                                   "Local checked-out app; live deployment not authenticated",
+                                   "AppTest observations collected from the recorded local app revision",
                                    "Constant-price public-price model; not actual company savings"])
         (args.output_dir/"summary.json").write_text(json.dumps(result, indent=2) + "\n")
         print(f"Source version: {source['metadata']['Version']}; {source['raw_rows']:,} original rows")

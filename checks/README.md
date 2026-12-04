@@ -53,9 +53,11 @@ Financial reference comparisons tolerate only 1e-20 absolute units (stored effec
 - `r5-results/original-records.csv`: all 99 selected original records, preserving every CSV field value. It is regenerated from the full source on every check, never used as the reference input.
 - `r5-results/original_options.json`: original SKU, offer-term code, RateCodes and one-based data-record numbers for every option, plus independently read rates. Record numbers exclude the five metadata rows and header.
 - `r5-results/acceptance-run.txt`: complete final checker stdout. Earlier 18-state development output is kept separately, with its earlier coverage clearly named.
-- `r5-results/pytest-final.txt`: complete final pytest stdout, including the legacy skip.
+- `r5-results/pytest-final.txt`: pytest output from the R5 contribution. Section 4.9 of validation.pdf contains the merged-build pytest output.
 
-The checked app base was `066fceff8b4af0ce89f3bb309a9ed997e275fb5c`. New R5 files do not change its calculations or display. The collector also stores each `src/*.py` and `dashboard.py` hash so a dirty working tree is not hidden behind a commit name.
+The current observations were collected from merged app commit `fe7dd819289299237406d5d1c59d671719d65573`. The observation file records the app source and prepared-data hashes.
+
+To check Maya’s 18-month comparison, run `uv run python checks/check_maya_demo.py data/raw/ec2_us-east-1_20261015191316.csv` after downloading the pinned file. The seven recorded prices come from the table at 03:21 in `demo.mp4`. The independent reference charges the entire RI term plus any uncovered project hours. See `r5-results/maya-demo.txt` for the comparison.
 
 ## Future price updates
 
@@ -65,4 +67,4 @@ Exit codes: `0` = declared comparison passed, `1` = mismatched app results, `2` 
 
 ## Limits
 
-This verifies the declared local app version and public-price model, not the identity of the live deployment, browser rendering, negotiated company costs or actual savings. It covers every current integer runtime in the calculation layer, but only the declared constraint boundaries and 648 displayed interaction states. Future main results (for example a new planning-horizon model) require extending this checker; the current audit does not imply coverage for them. Existing commitments and workload suitability still need separate business evidence.
+The R5 matrix covers each integer runtime in the calculation layer and 648 display states at the budget and term boundaries specified above. The separate Maya check covers the seven strategies in the recorded 18-month project. Workload suitability, negotiated prices and realized savings require account-specific evidence.
