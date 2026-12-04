@@ -58,7 +58,7 @@ The first six comparison measures and the original data pipeline were already pr
 | Fleet allocation, size flexibility and existing discount optimization | Do not model | Requires account-level matching, sharing and coverage information. One instance-equivalent is an illustration, not a fleet strategy |
 | Net present value, financing, resale/exchange proceeds and changing rates | Explicitly exclude | Would require further assumptions or evidence. The MVP uses constant rates/runtime and undiscounted costs |
 | Existing-coverage checkpoint | Open, CR-02 | Casey shows that uncovered On-Demand savings are not incremental savings for an already-covered workload |
-| Finite-project horizon comparison | Open, CR-03 | Maya needs full obligations over a finite demand horizon, with an On-Demand remainder, rather than annualized prices alone |
+| Finite-project horizon comparison | Implemented in R2 (CR-03), verified on the PR branch | Compares full RI obligations and any remaining On-Demand hours over the project length Maya enters (§2.6). |
 
 ### 1.4 Research references
 
@@ -95,7 +95,7 @@ The summary carries the model assumptions with the numbers: one instance-equival
 | Alex | c6i.16xlarge runtime risk: 80% versus 50%, one year/$0 upfront | Three screenshots and independent calculation; no new request |
 | Winnie | Compare two engineering-identified candidate sizes under identical constraints | Ten screenshots; cost-only comparison holds up; no new request |
 | Casey | Avoid buying overlapping coverage for an already-covered workload | Three screenshots; CR-02 proposes an explicit coverage checkpoint |
-| Maya — submitted in Kelven's case package | Match commitment length to an 18-month migration | Three screenshots; CR-03 proposes a finite-horizon comparison; formal case |
+| Maya | Match commitment length to an 18-month migration | Three earlier live screenshots of the annualized view, plus R2 branch evidence for the seven project totals (§2.6). |
 | Priya | Decide whether a flexible workload should use the screened Standard RI or investigate a Savings Plan | Three live screenshots and independent calculation; break for the cross-product decision; CR-04 |
 
 All six narratives are retained, including context, sources, alternatives, inputs, interpretation and verdict. They test different decision quantities, even where the instance or price inputs overlap. Casey, Maya and Priya are difficult boundary cases where correct app arithmetic is insufficient for the actual decision. Source access and live observations below are contributor-reported. Missing evidence is not replaced with screenshots from another scenario.
@@ -671,8 +671,8 @@ Keep the existing cost table unchanged for all three answers. The change would h
 
 
 **App:** RI Commitment Explorer  
-**Prepared:** November 7, 2026  
-**Decision in brief.** For the assumed project, investigate a one-year All Upfront RI followed by six modeled months of On-Demand, rather than choosing a three-year RI from its lower annualized price. At the recorded public prices, those strategies create modeled costs of **$832.30** and **$856.00**, respectively. The app supplies the price comparison and warns about unequal terms, but it does not directly calculate this project's 18-month horizon. This is a conditional shortlist, not an actual purchase recommendation.
+**Prepared:** November 7, 2026 · **R2 case updated:** December 4, 2026<br>
+**Decision in brief.** Maya should take a one-year All Upfront RI followed by six months of On-Demand to internal review. For her 18-month project, the R2 branch displays **$832.30** for this strategy, **$856.00** for three-year All Upfront and **$1,116.90** for On-Demand throughout. The one-year strategy saves $23.70 against the three-year commitment under the assumptions below.
 
 #### 1. The person and the decision
 
@@ -692,7 +692,7 @@ Without this app, Maya and FinOps can use AWS's published rates in a spreadsheet
 
 **Live app:** [RI Commitment Explorer](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-The contributor reports opening the public deployment in a fresh temporary browser profile without a sign-in. Three supplied screenshots are included below. The referenced `live-evidence.json` was not supplied; anonymous access was not independently retested during integration.
+Figures 1–3 document the earlier public annualized view. The R2 project-total evidence comes from the feature branch. Verification of the 18-month result on the final public deployment is pending.
 
 | Setting | Selected value |
 |---|---|
@@ -701,7 +701,7 @@ The contributor reports opening the public deployment in a fresh temporary brows
 | Quantity | One instance-equivalent |
 | Maximum acceptable commitment | `3 years`, to inspect both terms |
 | Maximum upfront payment | `$856`, admitting every displayed option for this instance |
-| Project horizon | 18 modeled months; an external assumption, **not an app input** |
+| Project horizon | Enable **Compare a finite project** and enter **18 modeled months** on the R2 branch. Each modeled month has 730 hours. |
 
 The display identifies snapshot **20261015191316**, published **2026-10-15T19:13:16Z**. On-Demand is **$0.0850/hour**, or **$744.60 per modeled year** at the entered runtime. The relevant All Upfront rows show:
 
@@ -714,7 +714,7 @@ The display identifies snapshot **20261015191316**, published **2026-10-15T19:13
 
 ![Live app: c6i.large at 100 percent runtime, source metadata, and both term tables](screenshots/maya/maya-01-comparison.png)
 
-**Figure 2.** Maximum term three years and upfront cap $856 retain all six RI options. The app reports a lowest-cost payment option **within each term**; it does not report the lowest total for an 18-month project.
+**Figure 2.** In the earlier annualized view, a three-year maximum and $856 upfront cap admit all six RIs. These summaries identify the lowest-cost payment option within each term. The R2 project table compares strategies across terms.
 
 ![Live app: eligible options and separate one-year and three-year summaries](screenshots/maya/maya-02-constraints.png)
 
@@ -722,7 +722,9 @@ The display identifies snapshot **20261015191316**, published **2026-10-15T19:13
 
 ![Live app: runtime chart and model assumptions and limits](screenshots/maya/maya-03-model-limits.png)
 
-##### Independent calculation for the project horizon
+##### Project total in R2 and independent arithmetic
+
+With the settings above, **Project total cost** ranks the one-year All Upfront strategy first. The interface test checks the displayed $832.30, $856.00 and $1,116.90 totals and the lowest-cost message. All 24 tests in `tests/test_project_cost.py` passed on the R2 branch. The linked capture shows that local build. [R2 browser capture](https://github.com/XingJia-Lyu/dso576-project-M10/blob/f0fe3a91123a80e1113cdf6fc9b312f286611d67/docs/r2-project-maya.png) · [R2 interface tests](https://github.com/XingJia-Lyu/dso576-project-M10/blob/f0fe3a91123a80e1113cdf6fc9b312f286611d67/tests/test_project_cost.py)
 
 The app uses 8,760 hours per modeled year. To remain consistent, **18 modeled months means 1.5 modeled years, or 13,140 hours**; six modeled months is 4,380 hours. These are modeling conventions, not a calendar-specific forecast.
 
@@ -754,7 +756,7 @@ This identifies the minimum **among these seven specified strategies**. It is no
 
 #### 4. Reading the result for their decision
 
-**Does the number measure what Maya cares about?** The app correctly defines annualized cost, but Maya needs the cost and obligation created by serving a finite project. In `src/scenario.py`, full RI cost is upfront payment plus recurring rate times term hours; the annualized output divides this by term years. In `src/views.py`, the app explicitly warns that annualization does not make different durations equivalent. Her comparison must therefore restore the full obligation and add uncovered project hours. The calculations above do this outside the app.
+**Does the number measure what Maya cares about?** The project table charges the entire purchased RI term. For a one-year RI it adds 4,380 On-Demand hours after expiry. For a three-year RI it counts all charges for the 36-month commitment, even though the migration ends after month 18. The annualized tables remain useful for checking the published rates.
 
 This is a **kind 5, which dates belong** issue: 18 months of demand do not establish 36 months of matching demand. It also presents a **kind 4, total versus rate** risk. Multiplying the unrounded three-year annualized price by 1.5 would yield $428, but that is an allocation, not the $856 contractual cost. Maya cannot terminate half the obligation by retiring the service halfway through the term. Her 100% input describes continuous operation while the project exists; it is not evidence of continuous operation throughout every contract shown.
 
@@ -762,15 +764,15 @@ This is a **kind 5, which dates belong** issue: 18 months of demand do not estab
 
 **What outside the data matters?** The migration may finish early, run late or change configuration. Other workloads might legitimately use matching RI benefits; that would change the no-reuse assumption and could change the comparison. Actual negotiated prices, existing commitments and the cost of prepayment also matter. Future On-Demand prices are unknown: $832.30 assumes the recorded rate continues during the final six modeled months. The $23.70 difference is narrow, not evidence that the shorter strategy wins under every plausible business condition. No resale value, financing adjustment or guaranteed exit is assumed.
 
-**What could Maya wrongly conclude?** The three-year row's $459.27 annual savings does not mean that this project will realize that saving for three years. Nor does a 100% runtime input validate a three-year service life. The app's separate summaries and duration warning help, but Maya must still connect those limitations to her project's end date. This case shows a mismatch between the user's horizon and a model assumption, not an arithmetic defect in the app.
+**What could Maya wrongly conclude?** The three-year annualized table shows $459.27 in annual savings at 100% runtime. Extending that figure through year three would assume continuing demand after retirement. For the migration budget, Maya uses the project table, which counts the full $856.00 three-year obligation.
 
 #### 5. The verdict: prove or break
 
-**Verdict: useful price evidence, incomplete support for this finite-project decision.** Under the stated assumptions, investigate a one-year All Upfront RI followed by On-Demand for the remaining six modeled months. Its $832.30 modeled cost is $23.70 below the full $856 three-year All Upfront obligation and is the lowest of the seven strategies checked. Before advancing it, validate the retirement schedule, coverage, actual prices and funding with the appropriate internal reviewers.
+**Verdict.** At the recorded prices, one-year All Upfront plus six months of On-Demand has the lowest modeled cost of the seven strategies. The R2 branch displays that result directly. The $23.70 advantage depends on the service retiring on schedule and on the recorded On-Demand rate holding for the last six months.
 
-Compared with manually assembling published rates, the app provides an auditable starting point with visible source identity and separate term comparisons. A spreadsheet still supplies the missing project-horizon calculation. There is no user study establishing that this workflow is faster or produces better real purchases. Do not use the app's annualized ranking as the final project budget or a justification to buy a long contract without demand evidence.
+Compared with a spreadsheet, the project table lets Maya inspect all seven totals under the same runtime, budget and demand horizon. Before advancing the one-year option, Engineering should confirm the retirement date and FinOps should check remaining coverage, negotiated prices and the $460 upfront payment.
 
-The proposed improvement is to make a **finite-workload comparison** available alongside the existing constant-runtime view: accept a horizon, show full commitment obligations including charges after the workload ends, and include an On-Demand remainder when a shorter RI expires before the project does. Retain the current tables and show assumptions about continued prices and reuse explicitly. This supports migrations, retirements and other bounded projects without changing Alex's runtime scenario or Jordan's budget filter. This proposal is now recorded as **open CR-03** in the accompanying `change-requests.md`; it has not been implemented. The previously referenced `proposed-change-request.md` was not supplied.
+CR-03 is implemented in [PR #9](https://github.com/XingJia-Lyu/dso576-project-M10/pull/9). As of December 4 the PR was open. The public reproduction check is to enter the settings above and confirm the three displayed totals and the winning strategy.
 
 ##### Sources and reproducibility
 
