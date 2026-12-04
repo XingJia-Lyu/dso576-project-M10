@@ -133,8 +133,8 @@ def render_comparison(results: pd.DataFrame, instance_type: str, utilization: De
                          "Effective RI / h": "Effective RI ($ / hour)",
                          "Comparison status": "Comparison"}))
             st.caption(
-                "Recurring RI ($ / hour) is the ongoing RI charge per contract hour, excluding upfront; it remains due while the instance is idle. "
-                "Effective RI ($ / hour) includes upfront spread across the modeled contract hours. "
+                "`Recurring RI ($ / hour)` is the ongoing RI charge per contract hour, excluding upfront; it remains due while the instance is idle. "
+                "`Effective RI ($ / hour)` includes upfront spread across the modeled contract hours. "
                 "It is an average for comparing payment options, not the hourly bill or savings versus On-Demand."
             )
         if term.break_even_utilization.gt(1).any():

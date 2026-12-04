@@ -10,7 +10,7 @@ The app uses a processed AWS public price snapshot for one Linux/shared-tenancy 
 
 **Public team-app link:** [RI Commitment Explorer - official team deployment](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-> **Evidence status:** Six submitted case narratives are integrated below. Twenty-five case screenshots and the prior test-result screenshot are included. Priya's three new captures document the live `c6i.large` input, the one-year/$0 shortlist and the app's model limits. Case observations and access checks are attributed to their contributors; this integration did not authenticate the exact deployed commit. The package review on November 9, 2026 confirmed anonymous access to the public app and opened the 4:11 unlisted demo video without signing in. The recorded baseline suite reported `68 passed, 1 skipped`. Subsequent R5 and O8 contribution runs reported `90 passed, 1 skipped` and `82 passed, 1 skipped`, respectively. R4.1 separately reported `71 passed, 1 skipped` and documented deliberate-error checks; none of these are a combined final-build run. O2 payment-detail and O3 terminology changes are documented below, but their post-merge live display has not been captured in this integration. Section 3 reports the independent reconstruction from the matching October original; Section 4 records the test evidence and its scope.
+> **Evidence status:** Six submitted case narratives are integrated below. Twenty-five case screenshots and the prior test-result screenshot are included. Priya's three new captures document the live `c6i.large` input, the one-year/$0 shortlist and the app's model limits. Case observations and access checks are attributed to their contributors; this integration did not authenticate the exact deployed commit. The package review on November 9, 2026 confirmed anonymous access to the public app and opened the 4:11 unlisted demo video without signing in. The recorded baseline suite reported `68 passed, 1 skipped`. Subsequent R5 and O8 contribution runs reported `90 passed, 1 skipped` and `82 passed, 1 skipped`, respectively. R4.1 separately reported `71 passed, 1 skipped` and documented deliberate-error checks. On December 4, the combined local build passed 133 tests with one optional raw-file check skipped (§4.9). O2 payment-detail and O3 terminology changes are documented below, but their post-merge live display has not been captured in this integration. Section 3 reports the independent reconstruction from the matching October original; Section 4 records the test evidence and its scope.
 
 ## 1. Design
 
@@ -58,7 +58,7 @@ The first six comparison measures and the original data pipeline were already pr
 | Fleet allocation, size flexibility and existing discount optimization | Do not model | Requires account-level matching, sharing and coverage information. One instance-equivalent is an illustration, not a fleet strategy |
 | Net present value, financing, resale/exchange proceeds and changing rates | Explicitly exclude | Would require further assumptions or evidence. The MVP uses constant rates/runtime and undiscounted costs |
 | Existing-coverage checkpoint | Open, CR-02 | Casey shows that uncovered On-Demand savings are not incremental savings for an already-covered workload |
-| Finite-project horizon comparison | Implemented in R2 (CR-03), verified on the PR branch | Compares full RI obligations and any remaining On-Demand hours over the project length Maya enters (§2.6). |
+| Finite-project horizon comparison | Implemented in R2 (CR-03) and verified in the combined local app | Compares full RI obligations and any remaining On-Demand hours over the project length Maya enters (§2.6). |
 
 ### 1.4 Research references
 
@@ -692,7 +692,7 @@ Without this app, Maya and FinOps can use AWS's published rates in a spreadsheet
 
 **Live app:** [RI Commitment Explorer](https://dso576-project-m10-dgvbvbjl9c4y23u6decrwc.streamlit.app/)
 
-Figures 1–3 document the earlier public annualized view. The R2 project-total evidence comes from the feature branch. Verification of the 18-month result on the final public deployment is pending.
+Figures 1–3 document the earlier public annualized view. The R2 project-total evidence comes from the feature branch. On the combined local build, Chrome also showed the winning 18-month total of $832.30 at 100% runtime. Entering 101% hid the result, and applying 100% restored it. Verification on the final public deployment is pending.
 
 | Setting | Selected value |
 |---|---|
@@ -768,7 +768,7 @@ This is a **kind 5, which dates belong** issue: 18 months of demand do not estab
 
 #### 5. The verdict: prove or break
 
-**Verdict.** At the recorded prices, one-year All Upfront plus six months of On-Demand has the lowest modeled cost of the seven strategies. The R2 branch displays that result directly. The $23.70 advantage depends on the service retiring on schedule and on the recorded On-Demand rate holding for the last six months.
+**Verdict.** At the recorded prices, one-year All Upfront plus six months of On-Demand has the lowest modeled cost of the seven strategies. The combined local app displays that result directly. The $23.70 advantage depends on the service retiring on schedule and on the recorded On-Demand rate holding for the last six months.
 
 Compared with a spreadsheet, the project table lets Maya inspect all seven totals under the same runtime, budget and demand horizon. Before advancing the one-year option, Engineering should confirm the retirement date and FinOps should check remaining coverage, negotiated prices and the $460 upfront payment.
 
@@ -1034,11 +1034,11 @@ The earlier c6i.large runtime captures support Section 3's reference calculation
 
 **O2 — cash amounts by contract year.** The payment-details expander adds columns for upfront at purchase, Year 1 recurring, Year 1 total cash, Year 2 recurring, Year 3 recurring, and total over the selected term. The recurring amount for each modeled contract year is `RI hourly rate × 8,760`; Year 1 total cash is `upfront + Year 1 recurring`; total over term is `upfront + RI hourly rate × 8,760 × term years`. One-year options show dashes for Years 2 and 3. Upfront is included once in each total. The main comparison table and its annualized cost, savings, break-even and chart calculations are unchanged.
 
-These are model estimates using 8,760 hours for each contract year. They help Finance distinguish first-year cash from the recurring modeled amount and the full-term obligation; they do not specify calendar billing dates, monthly invoice amounts, taxes, or company-specific charges. The code is in `src/views.py`. The O2 branch implementation is awaiting integration into the final build and a post-merge live screenshot; this document does not claim that the public deployment shows it yet.
+These are model estimates using 8,760 hours for each contract year. They help Finance distinguish first-year cash from the recurring modeled amount and the full-term obligation; they do not specify calendar billing dates, monthly invoice amounts, taxes, or company-specific charges. The code is in `src/views.py`. The combined local app displayed the one-year and three-year cash tables. Screenshots of these tables on the final public deployment are pending.
 
 **O3 — metric explanations.** The contribution adds clarifications while keeping the existing metric labels. Help text explains that expected billable runtime is an assumption about the share of modeled hours needed, not CPU utilization, and that one instance-equivalent means one instance of the selected type. Captions below the comparison tables explain RI/year as annualized cost rather than a payment schedule, Savings/year relative to On-Demand at the selected runtime (including the meaning of negative savings), and Break-even (%) as the runtime where modeled costs are equal. Captions below the payment-detail tables distinguish recurring RI/h, which excludes upfront and remains due while idle, from effective RI/h, which spreads upfront across contract hours for comparing payment options. Effective RI/h is not the hourly bill or the savings versus On-Demand.
 
-The O3 clarifications change no formulas or result values. The code change is in `src/views.py`; final-build rendering and a live screenshot remain to be checked after integration. The definitions in Section 3.1 state the calculation rules independently of whether the explanatory text is visible in the deployed app.
+The O3 clarifications change no formulas or result values. The code change is in `src/views.py`; a local Chrome check confirmed the recurring and effective hourly rate explanations were readable with their currency symbols in both expanders. A final public screenshot is pending. The definitions in Section 3.1 state the calculation rules independently of whether the explanatory text is visible in the deployed app.
 
 
 ## 4. Tests and hardening
@@ -1173,7 +1173,7 @@ env UV_CACHE_DIR=/private/tmp/uv-cache-dso576-project-M10 uv run python -m pytes
 SKIPPED [1] tests/test_preparation_integration.py:14: Full raw snapshot is optional for runtime-only checkout
 ```
 
-The skipped test requires the optional full raw snapshot. This is a separate recorded contribution run, not a combined run of the final integrated build. The code and tests are in their respective R4 pull-request branch; the consolidated final validation PDF should be exported only after all contributions are merged and the combined version is checked.
+The skipped test requires the optional full raw snapshot. This is a separate recorded contribution run, not a combined run of the final integrated build. Section 4.9 reports the separate test run on the combined local code.
 
 **O2/O3 verification boundary.** O2 adds a payment table and O3 explains the displayed metrics in `src/views.py`. The two changes leave the financial formulas unchanged. Sections 1.2 and 3.1 document the outputs. The combined local test result is in Section 4.9. The public deployment's exact revision and post-deployment payment-table screenshots were not verified in this run.
 
@@ -1199,4 +1199,4 @@ These tests do not establish actual workload demand, company discounts, availabl
 
 The AWS overview identifies several ways to produce plausible but wrong prices. The reader skips the five metadata lines and preserves the literal `NA` software flag. The filters use the region code and fix the operating system, tenancy, capacity, licensing and market scope. Lease and payment spelling variants are normalized. Hourly range limits retain the literal `Inf`. The preparation code uses SKU and offer-term code to associate hourly and upfront components, retains legitimate zero charges and rejects malformed or duplicate components. We use the pinned us-east-1 snapshot (version 20261015191316). It describes published prices at one point in time. Actual invoices, private discounts and future changes require other evidence.
 
-**(e) Consistency.** For c6i.large, 8,760 hours × 80% × $0.085 per hour gives $595.68 per modeled year. At 60% it gives $446.76. The public and local browser sessions displayed both values. The README gives the same worked example, and Jordan's case in Section 2 gives the same 80% figure. The combined local suite passed 109 tests with one optional full-source integration test skipped because the raw CSV was absent. The final demo recording was unavailable for this comparison. Consistency with that recording and deployment of the local fixes remain unverified.
+**(e) Consistency.** For c6i.large, 8,760 hours × 80% × $0.085 per hour gives $595.68 per modeled year. At 60% it gives $446.76. The public and local browser sessions displayed both values. The README gives the same worked example, and Jordan's case in Section 2 gives the same 80% figure. After integrating R2 with R1 and the other changes, the combined local suite passed 133 tests. One optional full-source integration test skipped because its raw CSV was absent. The final demo recording was unavailable for this comparison. Consistency with that recording and deployment of the local fixes remain unverified.
