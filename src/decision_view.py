@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from src.decision import eligible_options, sensitivity_table
 from src.views import usd, percent
+from src.review_summary import build_review_summary
 
 
 def render_decision_support(results, utilization):
@@ -18,6 +19,19 @@ def render_decision_support(results, utilization):
                             value=float(results.ri_upfront_usd.max()), step=100.0,
                             key='max_upfront')
     eligible = eligible_options(results, max_years, budget)
+    try:
+        summary = build_review_summary(results, utilization, max_years, budget)
+    except ValueError as exc:
+        st.error(f"Review summary is unavailable: {exc}")
+    else:
+        source = results.iloc[0]
+        runtime_label = format((utilization * 100).normalize(), 'f')
+        st.download_button(
+            'Download review summary (CSV)', data=summary,
+            file_name=f'ri-review-{source.instance_type}-{source.price_list_version}-{runtime_label}pct.csv',
+            mime='text/csv', key='review_summary_download', on_click='ignore',
+        )
+        st.caption('The download includes the current inputs, AWS snapshot and all options in the comparison above. Eligible marks the current shortlist. These are public-price scenarios, not an actual bill.')
     if eligible.empty:
         st.info('No RI options meet both constraints. On-Demand remains a baseline without an RI upfront payment or term commitment. Adjust the constraints to explore more options.')
         return
