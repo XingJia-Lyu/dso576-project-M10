@@ -134,3 +134,30 @@ def test_real_snapshot_vision_walkthrough():
     a.number_input[0].set_value(10).run()
     assert all((x.value["Comparison status"]=="On-Demand lower modeled cost").all() for x in a.dataframe[:2])
     assert all(x.value["Annual savings vs OD (USD)"].str.startswith("$-").all() for x in a.dataframe[:2])
+
+
+def test_view_displays_expected_main_results():
+    table = prices(3, h="0", f="1576.80", payment="All Upfront").assign(
+        effective_ri_hourly_usd=".06"
+    )
+    results = calculate_scenario(table, "c6i.large", D(".8"))
+    app = view_app(results)
+
+    assert not app.exception
+    assert {(metric.label, metric.value) for metric in app.metric} == {
+        ("Expected billable runtime", "80.00%"),
+        ("On-Demand (USD / hour)", "$0.2000"),
+        ("Instance-equivalents", "1"),
+    }
+    row = app.dataframe[0].value.iloc[0]
+    assert row.to_dict() == {
+        "Purchase option": "All Upfront",
+        "Upfront payment (USD)": "$1,576.80",
+        "Recurring RI / h": "$0",
+        "Effective RI / h": "$0.0600",
+        "Annualized RI cost (USD)": "$525.60",
+        "On-Demand annual cost (USD)": "$1,401.60",
+        "Annual savings vs OD (USD)": "$876.00",
+        "Break-even runtime": "30.00%",
+        "Comparison status": "RI lower modeled cost",
+    }

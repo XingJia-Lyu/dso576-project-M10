@@ -143,3 +143,26 @@ def test_stage_failures_preserve_all_published_outputs(tmp_path,monkeypatch,ri_r
     with pytest.raises(ValueError,match="Data availability"): prep.prepare(source)
     assert all((output/name).read_bytes()==b"previous" for name in names)
     assert (output/"failed_report.json").exists()
+
+
+def test_pairing_preserves_price_components_and_effective_rate():
+    rows = [
+        raw_row("OnDemand", PricePerUnit="0.20"),
+        raw_row(PricePerUnit="0.12"),
+        raw_row(PurchaseOption="All Upfront", OfferTermCode="all", PricePerUnit="0"),
+        raw_row(unit="Quantity", PurchaseOption="All Upfront", OfferTermCode="all", PricePerUnit="876"),
+    ]
+    _, _, options, _ = run(rows)
+    by_payment = options.set_index("purchase_option")
+
+    no_upfront = by_payment.loc["No Upfront"]
+    assert no_upfront.on_demand_hourly_usd == "0.20"
+    assert no_upfront.ri_hourly_usd == "0.12"
+    assert no_upfront.ri_upfront_usd == "0"
+    assert no_upfront.effective_ri_hourly_usd == "0.12"
+
+    all_upfront = by_payment.loc["All Upfront"]
+    assert all_upfront.on_demand_hourly_usd == "0.20"
+    assert all_upfront.ri_hourly_usd == "0"
+    assert all_upfront.ri_upfront_usd == "876"
+    assert all_upfront.effective_ri_hourly_usd == "0.1"
