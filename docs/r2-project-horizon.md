@@ -125,7 +125,10 @@ Streamlit deployment has changed.
 ## Integration status
 
 Implemented on `fix/r2-project-horizon`, based on team main `066fcef`.
-Integration follows the team's pull-request workflow from this branch into `main`.
+Submitted as [pull request #9](https://github.com/XingJia-Lyu/dso576-project-M10/pull/9)
+from this branch into `main`, following the team's R1/R3/R4/R5 workflow. The feature
+implementation commit is `e9ff0d3`. The R2 response-letter section is in
+[`r2-response-letter.md`](r2-response-letter.md).
 Verification above applies to this branch's local build; public deployment has
 not been verified.
 The existing `validation.md`, `validation.pdf`, screenshots and video document
