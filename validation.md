@@ -22,6 +22,8 @@ The FinOps Foundation describes rate optimization as evaluating commitment disco
 
 Engineering approval is a prerequisite supplied by the user: the app does not identify a sufficiently powerful instance. The intended next action is to validate demand, available discount coverage and actual contractual pricing internally. Engineering workload owners are relevant secondary users and reviewers. The cases below cover procurement, runtime uncertainty, configuration budgeting, existing coverage, finite project life and the RI-versus-Savings-Plans product boundary. These are constructed decision scenarios, not user-research interviews.
 
+The app is worth switching to for a FinOps practitioner who currently copies public EC2 rates into a spreadsheet to screen one engineering-approved C6i configuration, but has not yet moved into account-level validation. For that user, the app applies one stated model consistently across all six term/payment combinations, keeps the upfront and term constraints visible, and shows break-even and runtime sensitivity without rebuilding spreadsheet formulas. This is a switch in the **public-price screening step**, not a replacement for account-aware planning: once historical usage, active commitments or negotiated discounts are available, the in-console AWS Pricing Calculator and internal billing evidence serve the decision better [R5-R6].
+
 ### 1.2 Why the features serve the decision
 
 | Feature | User need and design reason | Evidence and boundary |
@@ -44,6 +46,7 @@ The first six comparison measures and the original data pipeline were already pr
 |---|---|---|
 | Spreadsheet based on the same prices | A valid independent comparison, not an inferior source by definition | It can reproduce every modeled result; the app packages the controls and comparisons consistently but has no measured usability advantage |
 | AWS Cost Explorer recommendations | Complement rather than replace | They use account-specific historical usage; AWS notes that historical usage is assumed to represent the future [R4]. The app has no such account evidence |
+| AWS Pricing Calculator (public and in-console) | Complement rather than replace | For the same EC2 commitment decision, the public Pricing Calculator can estimate a configured workload and an RI term/payment choice; the in-console AWS Pricing Calculator can also import historical usage and model existing commitments and discounts [R5-R6]. This app is narrower: it compares all six one-/three-year payment combinations side by side for one approved C6i configuration, then applies an upfront cap, maximum term, break-even measure and runtime sensitivity to produce an eligible shortlist. That focused screening experience is its addition. AWS Pricing Calculator serves users better for a full workload or architecture estimate and, in-console, for account- and bill-aware analysis. |
 | Savings Plans, Spot and other EC2 purchase choices | Acknowledge but do not optimize in this MVP | Their data and operational requirements are outside the prepared table. AWS recommends Savings Plans over RIs for flexibility [R3], so an RI-only minimum cannot be called the best AWS purchase |
 | RI-only scope beside the shortlist verdict | Open, CR-04 | Priya's cross-product decision shows that a green RI result can be correct inside the table but cannot rank Savings Plans that are absent from it |
 | More regions, instance families and operating systems | Exclude from the fixed-scope prototype | Requires additional comparable data and engineering suitability checks; a price-only ranking would be misleading |
@@ -56,12 +59,14 @@ The first six comparison measures and the original data pipeline were already pr
 
 ### 1.4 Research references
 
-Official sources consulted November 7, 2026; each supports the specific claims above, not an observed Riot workflow.
+Official sources consulted November 7, 2026; AWS Pricing Calculator sources [R5-R6] checked November 29, 2026. Each supports the specific claims above, not an observed Riot workflow.
 
 - **[R1] AWS:** [Riot Games Cuts $10M Annual Infrastructure Costs by Migrating to Amazon EKS](https://aws.amazon.com/solutions/case-studies/riot-games-case-study/). Organizational background; no part of those reported savings is attributed to this app.
 - **[R2] FinOps Foundation:** [Rate Optimization](https://www.finops.org/framework/capabilities/rate-optimization/). Industry basis for coordinating commitment strategy, demand and financial constraints.
 - **[R3] AWS:** [Reserved Instances for Amazon EC2 overview](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html). Terms, payment obligations, purchasing limits and the Savings Plans alternative.
 - **[R4] AWS:** [Accessing reservation recommendations](https://docs.aws.amazon.com/cost-management/latest/userguide/ri-recommendations.html). Account-based recommendations and their historical-usage assumption.
+- **[R5] AWS:** [What is AWS Pricing Calculator?](https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html). Public workload estimates, transparent calculations, sharing/export features and use of AWS Price List API rates.
+- **[R6] AWS:** [Generating estimates with Pricing Calculator](https://docs.aws.amazon.com/cost-management/latest/userguide/pricing-calculator.html). Distinguishes the public and in-console calculators and documents historical-usage import, existing commitments, discounts, workload estimates and consolidated-bill estimates.
 
 ## 2. Cases
 
