@@ -91,6 +91,25 @@ def render_comparison(results: pd.DataFrame, instance_type: str, utilization: De
                          "Break-even runtime": st.column_config.TextColumn("Break-even (%)", width="small"),
                      })
         with st.expander(f"{years}-year payment details and comparison status"):
+            cash_timing = []
+            for r in term.itertuples():
+                recurring_by_year = [usd(r.ri_hourly_usd * Decimal(8760))]
+                recurring_by_year.extend(
+                    [usd(r.ri_hourly_usd * Decimal(8760))] * (years - 1)
+                )
+                recurring_by_year.extend(["—"] * (3 - years))
+                cash_timing.append({
+                    "Payment": r.purchase_option,
+                    "Upfront at purchase ($)": usd(r.ri_upfront_usd),
+                    "Year 1 recurring ($)": recurring_by_year[0],
+                    "Year 2 recurring ($)": recurring_by_year[1],
+                    "Year 3 recurring ($)": recurring_by_year[2],
+                    "Total over term ($)": usd(
+                        r.ri_upfront_usd + r.ri_hourly_usd * Decimal(8760 * years)
+                    ),
+                })
+            st.caption("Yearly recurring amounts exclude upfront and use 8,760 modeled hours per contract year. Total over term includes upfront. These are estimates, not a monthly payment schedule or company-specific bill.")
+            st.table(pd.DataFrame(cash_timing))
             st.table(pd.DataFrame(display)[["Purchase option", "Recurring RI / h",
                      "Effective RI / h", "Comparison status"]].rename(columns={
                          "Purchase option": "Payment", "Recurring RI / h": "Recurring RI ($ / hour)",
