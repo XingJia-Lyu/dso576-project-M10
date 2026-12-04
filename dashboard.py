@@ -7,6 +7,7 @@ from src.load_data import load_price_options, ProcessedDataError
 from src.scenario import calculate_scenario
 from src.views import render_comparison
 from src.decision_view import render_decision_support
+from src.project_view import render_project_comparison
 
 st.set_page_config(page_title="RI Commitment Explorer", page_icon="◈", layout="wide")
 
@@ -69,6 +70,11 @@ def main():
         with st.container(key="runtime_results"):
             render_comparison(results, instance, utilization)
             render_decision_support(results, utilization)
+            if not results.empty:
+                render_project_comparison(
+                    results, utilization,
+                    st.session_state["max_years"], st.session_state["max_upfront"],
+                )
     st.divider()
     with st.expander("Model assumptions and limits", expanded=True):
         st.write("One instance-equivalent; 8,760 hours per modeled year; constant published rates and expected runtime throughout each term. RI commitment charges remain payable regardless of runtime.")

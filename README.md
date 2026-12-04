@@ -29,6 +29,29 @@ uv run streamlit run dashboard.py
 
 No environment activation is needed. Stop the server with Ctrl+C. To run tests, use `uv run python -m pytest` on either system.
 
+## Compare a finite project
+
+Below the runtime sensitivity chart, enable **Compare a finite project** under
+**Project total cost** and enter a positive whole number of modeled months.
+The comparison uses the selected instance, runtime, maximum term and upfront cap.
+Each modeled month is 730 hours. It compares On-Demand throughout with one eligible
+RI bought at project start followed by On-Demand if the project outlasts that RI.
+The full RI obligation stays in the total even if the project finishes early;
+runtime reduces On-Demand charges, not RI charges. Upfront is included in the full
+RI obligation and must not be added twice.
+
+For Maya's case, select `c6i.large`, 100% runtime, a three-year maximum commitment
+and an $856 upfront cap, then enter 18 months. At the included snapshot prices,
+one-year All Upfront plus six months On-Demand totals **$832.30**, three-year All
+Upfront totals **$856.00**, and On-Demand throughout totals **$1,116.90**.
+
+This is a limited strategy comparison with constant future snapshot prices and
+uncovered usage. It assumes no renewal, reuse or resale and excludes private
+discounts and financing costs. It does not optimize every possible purchasing
+strategy. Verify project duration, coverage and actual prices before internal review.
+See [R2 implementation and checks](docs/r2-project-horizon.md) for reproducible checks
+and the status of local versus live verification.
+
 The committed price-options Parquet is sufficient to run the app. No AWS account, credentials, raw download, or preparation is needed at startup. For hosting, use `dashboard.py` as the entry point and install the dependencies in `pyproject.toml` with uv. Set `RI_PRICES_PATH` to override the default `data/processed/c6i_price_options.parquet`.
 
 ## Prepare or refresh
@@ -54,11 +77,13 @@ The live app uses the complete processed table for its deliberately narrow scope
 
 - `src/filter_rates.py`: fixed product scope, normalization, and invalid component records.
 - `src/scenario.py`: one definition of financial measures, with Decimal precision 28.
+- `src/project_cost.py`: full obligations and On-Demand remainder for a finite project.
+- `src/project_view.py`: optional project-total comparison using the existing constraints.
 - `src/pair_rates.py`: component pairing, On-Demand matching, ambiguity exclusions, reconciliation.
 - `src/prepare_data.py`: source lookup, raw I/O, staging, publication, and reports.
 - `src/load_data.py`: runtime Parquet contract validation without Streamlit.
 - `src/views.py`: display formatting, handoff validation, separate term tables.
-- `dashboard.py`: two session-state controls, cache keyed by path/mtime/size, orchestration.
+- `dashboard.py`: shared instance/runtime controls, cache keyed by path/mtime/size, view orchestration.
 - `tests/`: financial fixtures, synthetic data failures, source handling, loader/view contracts, and Streamlit interactions.
 - `data/processed/filtering_report.json` and `validation_report.json`: source identity, actual counts, provenance, and findings.
 
